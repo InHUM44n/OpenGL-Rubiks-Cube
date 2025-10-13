@@ -1,6 +1,10 @@
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 
+#include "model.h"
+#include "cube.h"
+#include "ShaderUtil.h"
+
 int main()
 {
     // Window erstellen
@@ -22,6 +26,20 @@ int main()
     glewExperimental = GL_TRUE;
     if (glewInit() != GLEW_OK)
         return -1;
+        
+    IModel cube = Cube(1.0f);
+    
+    unsigned int VBO;
+    glGenBuffers(1, &VBO);
+    
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    
+    // Test triangle
+    float vertices[] = {1, 1, 1, 1, 1, 0, 1, 0, 1};
+    
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    
+    unsigned int shader = ShaderUtil::CreateShaderProgram("shaders/vert/shader.vert", "shaders/frag/shader.frag");
     
     double lastTime = glfwGetTime();
     double timeDifference = 0.0f;
@@ -34,7 +52,7 @@ int main()
         glViewport(0, 0, screenWidth, screenHeight);
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LEQUAL);
-        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         
         glfwSwapBuffers(window);
@@ -44,7 +62,6 @@ int main()
         lastTime = newTime;
         if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
             glfwSetWindowShouldClose(window, GL_TRUE);
-        
     }
     glfwDestroyWindow(window);
     glfwTerminate();

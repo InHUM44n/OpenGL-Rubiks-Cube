@@ -12,10 +12,11 @@ include_directories(
 
 link_directories(
     ${CMAKE_SOURCE_DIR}/ExternalResources/glew/lib/Release/x64
-    ${CMAKE_SOURCE_DIR}/ExternalResources/glfw/lib-linux  # Use correct path on Linux
+    ${CMAKE_SOURCE_DIR}/ExternalResources/glfw/lib-linux  # Linux Builds
 )
 
-add_executable(OGLRubiksCube main.cpp)
+file(GLOB SRC_FILES "*.cpp")
+add_executable(OGLRubiksCube ${SRC_FILES})
 
 target_link_libraries(OGLRubiksCube
     GL
