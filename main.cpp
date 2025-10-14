@@ -4,6 +4,12 @@
 #include "model.h"
 #include "cube.h"
 #include "ShaderUtil.h"
+#include "game_interface.h"
+
+GameInterface* gUsedInterface;
+
+// Collection of test programs
+GameInterface gDummyInterface;
 
 GLFWwindow* InitializeSystem()
 {
@@ -15,15 +21,58 @@ GLFWwindow* InitializeSystem()
     glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
     GLFWwindow* window = glfwCreateWindow(1024, 768, "Rubik's Cube", NULL, NULL);
     glfwMakeContextCurrent(window);
+    
+    glewExperimental = GL_TRUE;
+    glewInit();
+    
     return window;
+}
+
+void RunCoreLoop(GLFWwindow* window)
+{
+    double lastTime = glfwGetTime();
+    double timeDifference = 0.0;
+    while (!glfwWindowShouldClose(window))
+    {
+        glfwPollEvents();
+        int screenWidth, screenHeight;
+        glfwGetFramebufferSize(window, &screenWidth, &screenHeight);
+        const float aspectRatio = static_cast<float>(screenWidth) / static_cast<float>(screenHeight);
+        
+        gUsedInterface->Update(timeDifference);
+        
+        glViewport(0, 0, screenWidth, screenHeight);
+        glEnable(GL_DEPTH_TEST);
+        glDepthFunc(GL_LEQUAL);
+        glClearColor(0.0f, 0.1f, 0.2f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        
+        gUsedInterface->Render(aspectRatio);
+
+        glfwSwapBuffers(window);
+
+        double newTime = glfwGetTime();
+        timeDifference = newTime - lastTime;
+        lastTime = newTime;
+        if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+            glfwSetWindowShouldClose(window, GL_TRUE);
+    }
+}
+
+void CleanUp(GLFWwindow* window)
+{
+    gUsedInterface->ClearResources();
+    glfwDestroyWindow(window);
+    glfwTerminate();
 }
 
 int main()
 {
+    gUsedInterface = &gDummyInterface;
     GLFWwindow* window = InitializeSystem();
-    glewExperimental = GL_TRUE;
-    glewInit();
-        
+    
+    gUsedInterface->Initialize();
+    
     IModel cube = Cube(1.0f);
     
     unsigned int VBO;
@@ -38,29 +87,8 @@ int main()
     
     unsigned int shader = ShaderUtil::CreateShaderProgram("shaders/shader.vert", "shaders/shader.frag");
     
-    double lastTime = glfwGetTime();
-    double timeDifference = 0.0f;
-    while (!glfwWindowShouldClose(window))
-    {
-        glfwPollEvents();
-        int screenWidth, screenHeight;
-        glfwGetFramebufferSize(window, &screenWidth, &screenHeight);
-        float aspectRatio = (float)screenWidth / (float)screenHeight;
-        glViewport(0, 0, screenWidth, screenHeight);
-        glEnable(GL_DEPTH_TEST);
-        glDepthFunc(GL_LEQUAL);
-        glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        
-        glfwSwapBuffers(window);
-        
-        double newTime = glfwGetTime();
-        timeDifference = newTime - lastTime;
-        lastTime = newTime;
-        if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
-            glfwSetWindowShouldClose(window, GL_TRUE);
-    }
-    glfwDestroyWindow(window);
-    glfwTerminate();
+    RunCoreLoop(window);
+    
+    CleanUp(window);
     return 0;
 }
