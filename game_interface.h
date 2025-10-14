@@ -1,5 +1,7 @@
 #pragma once
 
+#include <GL/glew.h>
+
 // so müssen wir kein include verwenden.
 // funktioniert nur weil wir nur einen POINTER auf ein GLFWwindow brauchen.
 struct GLFWwindow;
