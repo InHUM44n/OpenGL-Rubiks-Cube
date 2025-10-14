@@ -5,27 +5,24 @@
 #include "cube.h"
 #include "ShaderUtil.h"
 
-int main()
+GLFWwindow* InitializeSystem()
 {
     // Window erstellen
-    // Code basiert auf Spieleprogrammierung 1/Zettel 3
-    if (!glfwInit())
-        return -1;
+    glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
     GLFWwindow* window = glfwCreateWindow(1024, 768, "Rubik's Cube", NULL, NULL);
-    if (!window)
-    {
-        glfwTerminate();
-        return -1;
-    }
     glfwMakeContextCurrent(window);
-    
+    return window;
+}
+
+int main()
+{
+    GLFWwindow* window = InitializeSystem();
     glewExperimental = GL_TRUE;
-    if (glewInit() != GLEW_OK)
-        return -1;
+    glewInit();
         
     IModel cube = Cube(1.0f);
     
@@ -39,7 +36,7 @@ int main()
     
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
     
-    unsigned int shader = ShaderUtil::CreateShaderProgram("shaders/vert/shader.vert", "shaders/frag/shader.frag");
+    unsigned int shader = ShaderUtil::CreateShaderProgram("shaders/shader.vert", "shaders/shader.frag");
     
     double lastTime = glfwGetTime();
     double timeDifference = 0.0f;

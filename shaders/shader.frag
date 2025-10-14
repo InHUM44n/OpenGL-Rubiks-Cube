@@ -5,7 +5,7 @@ in vec2 fragTexCoord;
 
 out vec4 color;
 
-uniform sampler2d textureSampler;
+uniform sampler2D textureSampler;
 
 void main() {
     // Sample the texture based on the texture coordinates

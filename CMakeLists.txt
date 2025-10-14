@@ -16,6 +16,14 @@ link_directories(
 )
 
 file(GLOB SRC_FILES "*.cpp")
+
+file(GLOB SHADERS "*.vert" "*.frag")
+add_custom_target(copy_shaders ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    "${CMAKE_SOURCE_DIR}/shaders"
+    "${CMAKE_BINARY_DIR}/shaders"
+)
+
 add_executable(OGLRubiksCube ${SRC_FILES})
 
 target_link_libraries(OGLRubiksCube
