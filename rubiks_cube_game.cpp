@@ -2,7 +2,10 @@
 
 void RubiksCube::Initialize()
 {
+    IModel center = Empty();
     IModel cube = Cube(1.0f);
+    world.addObject("center", center);
+    world.getObject("center").addChild("testCube", cube);
     
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
@@ -25,7 +28,7 @@ void RubiksCube::rotate(Face facing, Selection selected, Direction direction)
     
 }
 
-void RubiksCube::Update(double deltaTime)
+void RubiksCube::Update(const double& deltaTime)
 {
     
 }
@@ -35,7 +38,7 @@ void RubiksCube::ClearResources()
     
 }
 
-void RubiksCube::Render(float aspectRatio)
+void RubiksCube::Render(const float& aspectRatio)
 {
     glUseProgram(shader);
     glBindVertexArray(VAO);

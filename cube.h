@@ -4,6 +4,6 @@
 class Cube : public IModel
 {
 public:
-    Cube(float size);
+    Cube(const float& size);
     Cube() : Cube(1.0f) {}
 };

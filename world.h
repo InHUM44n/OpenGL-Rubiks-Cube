@@ -9,8 +9,9 @@ class World
 {
 public:
     World() {}
-    void addObject(std::string name, LivingObject object);
-    void removeObject(std::string name);
+    void addObject(const std::string& name, const LivingObject& object);
+    void removeObject(const std::string& name);
+    LivingObject& getObject(const std::string& name);
 private:
     std::map<std::string, LivingObject> objects;
 };

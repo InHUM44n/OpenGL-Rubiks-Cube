@@ -6,7 +6,7 @@ class IModel
 {
 public:
     virtual ~IModel() {}
-    const std::vector<glm::vec3> getVerts() {return _triangleCoordinates;};
+    const std::vector<glm::vec3>& getVerts() {return _triangleCoordinates;};
 protected:
     std::vector<glm::vec3> _triangleCoordinates;
 };

@@ -2,7 +2,9 @@
 
 #include "game_interface.h"
 #include "cube.h"
+#include "empty.h"
 #include "ShaderUtil.h"
+#include "world.h"
 #include <glm/glm.hpp>
 #include <glm/ext.hpp>
 
@@ -35,12 +37,14 @@ public:
         Right
     };
     virtual void Initialize() override;
-    virtual void Update(double deltaTime) override;
+    virtual void Update(const double& deltaTime) override;
     virtual void ClearResources() override;
-    virtual void Render(float aspectRatio) override;
+    virtual void Render(const float& aspectRatio) override;
+    const World& getWorld() {return world;}
 private:
+    World world;
     void rotate(RubiksCube::Face facing, RubiksCube::Selection selected, RubiksCube::Direction direction);
-    Cube parts[3][3][3];
+    // Test Triangle
     float vertices[9] = {
         -0.5f, -0.5f, 0.0f, // left  
          0.5f, -0.5f, 0.0f, // right 

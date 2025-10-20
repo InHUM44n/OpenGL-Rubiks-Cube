@@ -1,6 +1,6 @@
 #include "cube.h"
 
-Cube::Cube(float size)
+Cube::Cube(const float& size)
 {
     // Fläche 1
     _triangleCoordinates.push_back(glm::vec3(size, size, size));

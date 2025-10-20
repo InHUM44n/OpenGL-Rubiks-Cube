@@ -10,8 +10,11 @@ class LivingObject
 {
 public:
     LivingObject(IModel model);
-    glm::vec3 getPosition() {return position;}
-    glm::vec4 getRotation() {return rotation;}
+    const glm::vec3& getPosition() {return position;}
+    const glm::vec4& getRotation() {return rotation;}
+    LivingObject& getChild(const std::string& name);
+    void removeChild(const std::string& name);
+    void addChild(const std::string& name, const LivingObject& object);
 private:
     std::map<std::string, LivingObject> children;
     glm::vec3 position; // XYZ
