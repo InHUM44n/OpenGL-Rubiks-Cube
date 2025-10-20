@@ -5,7 +5,7 @@
 #include "cube.h"
 #include "ShaderUtil.h"
 #include "game_interface.h"
-#include "test_glm.h"
+#include "rubiks_cube_game.h"
 
 GameInterface* gUsedInterface;
 
@@ -68,8 +68,8 @@ void CleanUp(GLFWwindow* window)
 
 int main()
 {
-    TestGlm testGlm;
-    gUsedInterface = &testGlm;
+    RubiksCube rubiksCube;
+    gUsedInterface = &rubiksCube;
     GLFWwindow* window = InitializeSystem();
     
     gUsedInterface->Initialize();

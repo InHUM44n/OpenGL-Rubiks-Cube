@@ -3,10 +3,13 @@
 #include "game_interface.h"
 #include "cube.h"
 #include "ShaderUtil.h"
+#include <glm/glm.hpp>
+#include <glm/ext.hpp>
 
 class RubiksCube : public GameInterface
 {
 public:
+    RubiksCube() {};
     enum class Face
     {
         Top,
@@ -31,8 +34,19 @@ public:
         Left,
         Right
     };
-    virtual void Initialize();
+    virtual void Initialize() override;
+    virtual void Update(double deltaTime) override;
+    virtual void ClearResources() override;
+    virtual void Render(float aspectRatio) override;
 private:
     void rotate(RubiksCube::Face facing, RubiksCube::Selection selected, RubiksCube::Direction direction);
     Cube parts[3][3][3];
+    float vertices[9] = {
+        -0.5f, -0.5f, 0.0f, // left  
+         0.5f, -0.5f, 0.0f, // right 
+         0.0f,  0.5f, 0.0f  // top   
+    };
+    unsigned int VBO;
+    unsigned int VAO;
+    unsigned int shader;
 };

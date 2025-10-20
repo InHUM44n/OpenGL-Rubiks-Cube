@@ -1,8 +1,5 @@
 #include "test_glm.h"
 
-#include <glm/glm.hpp>
-#include <glm/ext.hpp>
-
 void TestGlm::Initialize()
 {
     glm::mat4 test = glm::mat4(1.0f);

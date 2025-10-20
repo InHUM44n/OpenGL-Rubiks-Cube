@@ -1,14 +1,8 @@
-#version 330
+#version 330 core
 
-in vec3 fragColor;
-in vec2 fragTexCoord;
+out vec4 FragColor;
 
-out vec4 color;
-
-uniform sampler2D textureSampler;
-
-void main() {
-    // Sample the texture based on the texture coordinates
-    vec4 texColor = texture(textureSampler, fragTexCoord);
-    color = texColor * vec4(fragColor, 1);
+void main()
+{
+    FragColor=vec4(1.f,.5f,.2f,1.f);
 }
