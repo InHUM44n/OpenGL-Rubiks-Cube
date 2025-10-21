@@ -1,58 +1,72 @@
 #include "cube.h"
 
+#include <iostream>
+
 Cube::Cube(const float& size)
 {
+    std::vector<glm::vec3> triangleCoordinatesVec3;
     // Fläche 1
-    triangleCoordinates.push_back(glm::vec3(size, size, size));
-    triangleCoordinates.push_back(glm::vec3(size, -size, size));
-    triangleCoordinates.push_back(glm::vec3(size, size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, size, -size));
     
-    triangleCoordinates.push_back(glm::vec3(size, -size, -size));
-    triangleCoordinates.push_back(glm::vec3(size, -size, size));
-    triangleCoordinates.push_back(glm::vec3(size, size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, size, -size));
     
     // Fläche 2
-    triangleCoordinates.push_back(glm::vec3(-size, size, size));
-    triangleCoordinates.push_back(glm::vec3(-size, -size, size));
-    triangleCoordinates.push_back(glm::vec3(-size, size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, -size));
 
-    triangleCoordinates.push_back(glm::vec3(-size, -size, -size));
-    triangleCoordinates.push_back(glm::vec3(-size, -size, size));
-    triangleCoordinates.push_back(glm::vec3(-size, size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, -size));
     
     // Fläche 3
-    triangleCoordinates.push_back(glm::vec3(size, size, size));
-    triangleCoordinates.push_back(glm::vec3(-size, size, size));
-    triangleCoordinates.push_back(glm::vec3(size, size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, size, -size));
     
-    triangleCoordinates.push_back(glm::vec3(-size, size, -size));
-    triangleCoordinates.push_back(glm::vec3(-size, size, size));
-    triangleCoordinates.push_back(glm::vec3(size, size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, size, -size));
     
     // Fläche 4
-    triangleCoordinates.push_back(glm::vec3(size, -size, size));
-    triangleCoordinates.push_back(glm::vec3(-size, -size, size));
-    triangleCoordinates.push_back(glm::vec3(size, -size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, -size));
 
-    triangleCoordinates.push_back(glm::vec3(-size, -size, -size));
-    triangleCoordinates.push_back(glm::vec3(-size, -size, size));
-    triangleCoordinates.push_back(glm::vec3(size, -size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, -size));
     
     // Fläche 5
-    triangleCoordinates.push_back(glm::vec3(size, size, size));
-    triangleCoordinates.push_back(glm::vec3(-size, size, size));
-    triangleCoordinates.push_back(glm::vec3(size, -size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, size));
 
-    triangleCoordinates.push_back(glm::vec3(-size, -size, size));
-    triangleCoordinates.push_back(glm::vec3(-size, size, size));
-    triangleCoordinates.push_back(glm::vec3(size, -size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, size));
     
     // Fläche 6
-    triangleCoordinates.push_back(glm::vec3(size, size, -size));
-    triangleCoordinates.push_back(glm::vec3(-size, size, -size));
-    triangleCoordinates.push_back(glm::vec3(size, -size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, -size));
 
-    triangleCoordinates.push_back(glm::vec3(-size, -size, -size));
-    triangleCoordinates.push_back(glm::vec3(-size, size, -size));
-    triangleCoordinates.push_back(glm::vec3(size, -size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, -size));
+    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, -size));
+    
+    triangleCoordinates.reserve(triangleCoordinates.size() * 3);
+    for (const auto& v : triangleCoordinatesVec3) {
+        triangleCoordinates.push_back(v.x);
+        triangleCoordinates.push_back(v.y);
+        triangleCoordinates.push_back(v.z);
+    }
+    
+    std::vector<unsigned int> indices;
+    
+    setup(triangleCoordinates);
 }

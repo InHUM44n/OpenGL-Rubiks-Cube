@@ -5,7 +5,7 @@
 class Camera : public LivingObject
 {
 public:
-    Camera() : Camera(179.0f, 0.01f, 1000.0f) {}
+    Camera() : Camera(80.0f, 0.01f, 100.0f) {}
     Camera(const float& fov, const float& nearPlane, const float& farPlane);
 
     void setFov(const float& fov) {this->fov = fov;}
@@ -18,5 +18,6 @@ public:
     void pointAt(const glm::vec3& targetPosition);
     glm::vec3 getPointingDirection();
 private:
+    static inline glm::vec3 localForward = glm::vec3(0.0f, -1.0f, 0.0f);
     float fov, nearPlane, farPlane;
 };

@@ -6,7 +6,7 @@
 World::World()
 {
     camera = Camera();
-    camera.setPosition(glm::vec3(7.0f, -2.0f, 2.0f));
+    camera.setPosition(glm::vec3(3.0f, 3.0f, 3.0f));
     camera.pointAt(glm::vec3(0.0f, 0.0f, 0.0f));
 }
 

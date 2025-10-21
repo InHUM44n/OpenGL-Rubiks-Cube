@@ -8,7 +8,7 @@
 class IModel
 {
 public:
-    IModel() : VAO(0), VBO(0), EBO(0), indexCount(0) {}
+    IModel() : VAO(0), VBO(0) {}
     virtual ~IModel();
 
     IModel(const IModel&) = delete; // prevent copying
@@ -17,18 +17,14 @@ public:
     IModel(IModel&& other) noexcept; // allow moving
     IModel& operator=(IModel&& other) noexcept;
 
-    GLuint VAO, VBO, EBO;
-    GLsizei indexCount;
+    GLuint VAO, VBO;
 
-    void setup(const std::vector<float>& vertices,
-               const std::vector<unsigned int>& indices);
+    void setup(const std::vector<float>& vertices);
 
     void bind() const {glBindVertexArray(VAO);}
     void unbind() const {glBindVertexArray(0);}
 
-    GLsizei getIndexCount() const { return indexCount; }
-
-    const std::vector<glm::vec3>& getVerts() const {return triangleCoordinates;};
+    const std::vector<float>& getVerts() const {return triangleCoordinates;};
 protected:
-    std::vector<glm::vec3> triangleCoordinates;
+    std::vector<float> triangleCoordinates;
 };
