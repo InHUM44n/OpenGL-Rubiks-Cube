@@ -21,6 +21,7 @@ public:
     glm::vec3 getRotationEuler();
     void rotate(glm::vec3 euler_rotation);
 
+    const std::map<std::string, std::shared_ptr<LivingObject>> getChildren() {return children;}
     LivingObject& getChild(const std::string& name);
     void removeChild(const std::string& name);
     void addChild(const std::string& name, std::unique_ptr<LivingObject> object);
@@ -28,9 +29,9 @@ public:
     void setModel(std::unique_ptr<IModel> model) {
         this->model = std::move(model);
     }
-    const IModel& getModel() const {return *model;}
+    IModel& getModel() const {return *model;}
 private:
-    std::map<std::string, std::unique_ptr<LivingObject>> children;
+    std::map<std::string, std::shared_ptr<LivingObject>> children;
     glm::vec3 position; // XYZ
     glm::quat rotation; // XYZW Quaternion
     std::unique_ptr<IModel> model;

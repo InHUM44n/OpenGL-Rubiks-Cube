@@ -41,6 +41,7 @@ public:
     virtual void Render(const float& aspectRatio) override;
     World& getWorld() {return world;}
 private:
+    virtual void renderObjectsRecursively(const float& aspectRatio, const std::shared_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc) const;
     World world;
     void rotate(RubiksCube::Face facing, RubiksCube::Selection selected, RubiksCube::Direction direction);
     unsigned int shader;
