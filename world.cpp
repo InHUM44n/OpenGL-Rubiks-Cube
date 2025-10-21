@@ -1,8 +1,18 @@
 #include "world.h"
 
-void World::addObject(const std::string& name, const LivingObject& object)
+#include "living_object.h"
+#include "camera.h"
+
+World::World()
 {
-    objects.insert(std::pair(name, object));
+    camera = Camera();
+    camera.setPosition(glm::vec3(7.0f, -2.0f, 2.0f));
+    camera.pointAt(glm::vec3(0.0f, 0.0f, 0.0f));
+}
+
+void World::addObject(const std::string& name, std::unique_ptr<LivingObject> object)
+{
+    objects.insert(std::pair(name, std::move(object)));
 }
 
 void World::removeObject(const std::string& name)
@@ -12,5 +22,5 @@ void World::removeObject(const std::string& name)
 
 LivingObject& World::getObject(const std::string& name)
 {
-    return objects.at(name);
+    return *objects.at(name);
 }

@@ -1,12 +1,11 @@
 #pragma once
 
-#include "game_interface.h"
-#include "cube.h"
-#include "empty.h"
-#include "ShaderUtil.h"
-#include "world.h"
 #include <glm/glm.hpp>
 #include <glm/ext.hpp>
+
+#include "game_interface.h"
+#include "ShaderUtil.h"
+#include "world.h"
 
 class RubiksCube : public GameInterface
 {
@@ -40,7 +39,7 @@ public:
     virtual void Update(const double& deltaTime) override;
     virtual void ClearResources() override;
     virtual void Render(const float& aspectRatio) override;
-    const World& getWorld() {return world;}
+    World& getWorld() {return world;}
 private:
     World world;
     void rotate(RubiksCube::Face facing, RubiksCube::Selection selected, RubiksCube::Direction direction);

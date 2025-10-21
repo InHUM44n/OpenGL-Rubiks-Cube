@@ -4,5 +4,5 @@
 class Empty : public IModel
 {
 public:
-    Empty() {_triangleCoordinates = std::vector<glm::vec3>();}
+    Empty() {triangleCoordinates = std::vector<glm::vec3>();}
 };
