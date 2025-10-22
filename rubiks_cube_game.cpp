@@ -15,6 +15,8 @@ void RubiksCube::Initialize()
     world.addObject("empty", std::move(empty));
     world.getObject("empty").addChild("testCube", std::move(cube));
 
+    world.removeObject("empty");
+
     shader = ShaderUtil::CreateShaderProgram("shaders/shader.vert", "shaders/shader.frag");
 }
 
@@ -54,7 +56,7 @@ void RubiksCube::Render(const float& aspectRatio)
         std::cout << "OpenGL Error: " << error << std::endl;
 }
 
-void RubiksCube::renderObjectsRecursively(const float& aspectRatio, const std::shared_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc) const
+void RubiksCube::renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc) const
 {
     GLsizei vertCount = static_cast<GLsizei>(object->getModel().getVerts().size() / 3);
 

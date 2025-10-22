@@ -17,9 +17,10 @@ public:
     void addObject(const std::string& name, std::unique_ptr<LivingObject> object);
     void removeObject(const std::string& name);
     LivingObject& getObject(const std::string& name);
-    const std::map<std::string, std::shared_ptr<LivingObject>>& getObjects() {return objects;};
+    const std::map<std::string, std::unique_ptr<LivingObject>>& getObjects() {return root->getChildren();}
     Camera& getCamera() {return camera;}
+    std::unique_ptr<LivingObject> root;
 private:
     Camera camera;
-    std::map<std::string, std::shared_ptr<LivingObject>> objects;
+    
 };
