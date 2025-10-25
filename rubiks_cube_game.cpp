@@ -3,6 +3,7 @@
 #include <memory>
 #include <cmath>
 #include <iostream>
+#include <vector>
 
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/string_cast.hpp>
@@ -14,20 +15,20 @@
 
 void RubiksCube::Initialize()
 {
+    world.getCamera().setPosition(glm::vec3(3.0f, 2.0f, 1.0f));
+
     std::unique_ptr<LivingObject> empty = std::make_unique<LivingObject>(std::make_unique<Empty>());
-    std::unique_ptr<LivingObject> cube121 = std::make_unique<LivingObject>(std::make_unique<Cube>(1/3.f));
-    std::unique_ptr<LivingObject> cube221 = std::make_unique<LivingObject>(std::make_unique<Cube>(1/3.f));
-    std::unique_ptr<LivingObject> cube321 = std::make_unique<LivingObject>(std::make_unique<Cube>(1/3.f));
     world.addObject("empty", std::move(empty));
-    world.getObject("empty").addChild("cube121", std::move(cube121));
-    world.getObject("empty").addChild("cube221", std::move(cube221));
-    world.getObject("empty").addChild("cube321", std::move(cube321));
-    world.getObject("empty").getChild("cube121").setPosition(glm::vec3(-2/3.f, 0.0f, -2/3.0f));
-    world.getObject("empty").getChild("cube221").setPosition(glm::vec3(0.0f, 0.0f, -2/3.0f));
-    world.getObject("empty").getChild("cube321").setPosition(glm::vec3(2/3.f, 0.0f, -2/3.0f));
+    LivingObject* emptyptr = &world.getObject("empty");
 
-    world.removeObject("empty");
-
+    for (int x = 0; x < 3; ++x)
+        for (int y = 0; y < 3; ++y)
+            for (int z = 0; z < 3; ++z)
+            {
+                emptyptr->addChild("cube"+std::to_string(x)+std::to_string(y)+std::to_string(z), std::make_unique<LivingObject>(std::make_unique<Cube>(1/3.f)));
+                emptyptr->getChild("cube"+std::to_string(x)+std::to_string(y)+std::to_string(z)).setPosition(glm::vec3(static_cast<float>(x-2) * 2/3.f, static_cast<float>(y-2) * 2/3.f, static_cast<float>(z-2) * 2/3.f));
+            }
+    
     shader = ShaderUtil::CreateShaderProgram("shaders/shader.vert", "shaders/shader.frag");
 }
 
@@ -38,10 +39,7 @@ void RubiksCube::rotate(Face facing, Selection selected, Direction direction)
 
 void RubiksCube::Update(const double& deltaTime)
 {
-    Camera* camera = &world.getCamera();
-    camera->setPosition(glm::vec3(3.0f, 2.0f, 1.0f + (float) std::sin(glfwGetTime())));
-    camera->pointAt(glm::vec3(0,0,0));
-    camera->printDebug();
+    world.getCamera().pointAt(glm::vec3(0,0,0));
 }
 
 void RubiksCube::ClearResources()

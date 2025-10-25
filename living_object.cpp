@@ -11,6 +11,18 @@ LivingObject::LivingObject(std::unique_ptr<IModel> model)
     position = glm::vec3(0,0,0);
 }
 
+glm::vec3 LivingObject::getAccumulatedPosition() const
+{
+    LivingObject* currentParent = parent;
+    glm::vec3 accumulatedPosition = position;
+    while (currentParent != nullptr)
+    {
+        accumulatedPosition += parent->position;
+        currentParent = currentParent->parent;
+    }
+    return accumulatedPosition;
+}
+
 LivingObject& LivingObject::getChild(const std::string& name)
 {
     return *children.at(name);
