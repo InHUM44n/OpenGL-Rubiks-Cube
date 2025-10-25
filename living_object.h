@@ -38,6 +38,7 @@ public:
     }
     IModel& getModel() const {return *model;}
     LivingObject* getParent() {return parent;}
+    virtual void printDebug() const;
 private:
     LivingObject* parent;
     std::map<std::string, std::unique_ptr<LivingObject>> children;

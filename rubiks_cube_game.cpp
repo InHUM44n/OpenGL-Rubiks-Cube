@@ -41,7 +41,7 @@ void RubiksCube::Update(const double& deltaTime)
     Camera* camera = &world.getCamera();
     camera->setPosition(glm::vec3(3.0f, 2.0f, 1.0f + (float) std::sin(glfwGetTime())));
     camera->pointAt(glm::vec3(0,0,0));
-
+    camera->printDebug();
 }
 
 void RubiksCube::ClearResources()

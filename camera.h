@@ -18,7 +18,9 @@ public:
     const float& getFarPlane() {return farPlane;}
 
     void pointAt(const glm::vec3& targetPosition);
-    glm::vec3 getPointingDirection();
+    glm::vec3 getPointingDirection() const;
+
+    void printDebug() const override;
 private:
     static inline glm::vec3 localForward = glm::vec3(0.0f, -1.0f, 0.0f);
     float fov, nearPlane, farPlane;

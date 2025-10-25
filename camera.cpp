@@ -1,5 +1,9 @@
 #include "camera.h"
 
+#define GLM_ENABLE_EXPERIMENTAL
+#include <iostream>
+#include <glm/gtx/string_cast.hpp>
+
 #include "rubiks_cube_game.h"
 #include "world.h"
 #include "empty.h"
@@ -18,8 +22,14 @@ void Camera::pointAt(const glm::vec3& targetPosition)
     setRotation(glm::quat_cast(rotationMatrix));
 }
 
-glm::vec3 Camera::getPointingDirection()
+glm::vec3 Camera::getPointingDirection() const
 {
     glm::vec3 forward = getRotation() * forward;
     return glm::normalize(forward);
+}
+
+void Camera::printDebug() const
+{
+    LivingObject::printDebug();
+    std::cout << glm::to_string(getPointingDirection()) << std::endl;
 }

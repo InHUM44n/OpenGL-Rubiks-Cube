@@ -1,5 +1,9 @@
 #include "living_object.h"
 
+#define GLM_ENABLE_EXPERIMENTAL
+#include <iostream>
+#include <glm/gtx/string_cast.hpp>
+
 LivingObject::LivingObject(std::unique_ptr<IModel> model)
 {
     setModel(std::move(model));
@@ -35,4 +39,15 @@ void LivingObject::removeChild(const std::string& name)
 glm::vec3 LivingObject::getRotationEuler()
 {
     return glm::eulerAngles(rotation);
+}
+
+void LivingObject::printDebug() const
+{
+    std::cout << "Position: " << glm::to_string(position) << std::endl;
+    std::cout << "Rotation Euler: " << glm::to_string(glm::eulerAngles(rotation)) << std::endl;
+    std::cout << "Children:" << std::endl;
+    for (const auto& child : children)
+    {
+        std::cout << "    " << child.first;
+    }
 }
