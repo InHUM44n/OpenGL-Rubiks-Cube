@@ -42,6 +42,6 @@ private:
     LivingObject* parent;
     std::map<std::string, std::unique_ptr<LivingObject>> children;
     glm::vec3 position; // XYZ
-    glm::quat rotation; // XYZW Quaternion
+    glm::quat rotation; // WXYZ Quaternion
     std::unique_ptr<IModel> model;
 };

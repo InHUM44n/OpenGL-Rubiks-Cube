@@ -19,8 +19,7 @@ public:
     LivingObject& getObject(const std::string& name);
     const std::map<std::string, std::unique_ptr<LivingObject>>& getObjects() {return root->getChildren();}
     Camera& getCamera() {return camera;}
-    std::unique_ptr<LivingObject> root;
 private:
     Camera camera;
-    
+    std::unique_ptr<LivingObject> root;
 };

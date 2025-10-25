@@ -2,6 +2,7 @@
 
 #include <glm/glm.hpp>
 #include <glm/ext.hpp>
+#include <chrono>
 
 #include "game_interface.h"
 #include "ShaderUtil.h"

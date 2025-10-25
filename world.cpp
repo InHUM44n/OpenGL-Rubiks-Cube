@@ -8,7 +8,7 @@ World::World()
 {
     root = std::make_unique<LivingObject>(std::make_unique<Empty>());
     camera = Camera();
-    camera.setPosition(glm::vec3(3.0f, 3.0f, 3.0f));
+    camera.setPosition(glm::vec3(1.5f, 2.5f, 1.5f));
     camera.pointAt(glm::vec3(0.0f, 0.0f, 0.0f));
 }
 
