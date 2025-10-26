@@ -1,8 +1,8 @@
 #pragma once
 
-#include "cube.h"
+#include "model.h"
 
-class RubiksCubePart : public Cube
+class RubiksCubePart : public IModel
 {
 public:
     RubiksCubePart(const float& size);
