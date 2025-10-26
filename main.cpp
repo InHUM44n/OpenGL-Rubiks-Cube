@@ -24,6 +24,17 @@ GLFWwindow* InitializeSystem()
     
     glewExperimental = GL_TRUE;
     glewInit();
+
+    glEnable(GL_DEPTH_TEST);
+    glDisable(GL_CULL_FACE);
+    glDepthFunc(GL_LEQUAL);
+    // nearest neighbor texture filtering
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    // 4xMSAA
+    glfwWindowHint(GLFW_SAMPLES, 4);
+    // enable alpha testing
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     
     return window;
 }
@@ -42,11 +53,7 @@ void RunCoreLoop(GLFWwindow* window)
         gUsedInterface->Update(timeDifference);
         
         glViewport(0, 0, screenWidth, screenHeight);
-        glEnable(GL_DEPTH_TEST);
-        glDisable(GL_CULL_FACE);
-        glDepthFunc(GL_LEQUAL);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glfwWindowHint(GLFW_SAMPLES, 4);
+        // background color
         glClearColor(0.0f, 0.1f, 0.2f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         

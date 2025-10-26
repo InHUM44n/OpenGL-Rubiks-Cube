@@ -12,6 +12,7 @@
 #include "living_object.h"
 #include "empty.h"
 #include "rubiks_cube_part.h"
+#include "cube.h"
 
 void RubiksCubeGame::Initialize()
 {
@@ -21,6 +22,8 @@ void RubiksCubeGame::Initialize()
     // Shared Texture for all cubelets
     std::shared_ptr<Texture> rubiksTexture = std::make_shared<Texture>();
     rubiksTexture->loadFromFile("textures/Texture.jpg");
+    std::shared_ptr<Texture> highlightTexture = std::make_shared<Texture>();
+    highlightTexture->loadFromFile("textures/Highlight.png");
 
     std::unique_ptr<LivingObject> rubiksCubeHandle = std::make_unique<LivingObject>(std::make_unique<Empty>());
     for (int x = 0; x < 3; ++x)
@@ -31,6 +34,11 @@ void RubiksCubeGame::Initialize()
                 rubiksCubeHandle->getChild("cube"+std::to_string(x)+std::to_string(y)+std::to_string(z)).setPosition(glm::vec3(static_cast<float>(x-1) * 2/3.f, static_cast<float>(y-1) * 2/3.f, static_cast<float>(z-1) * 2/3.f));
                 rubiksCubeHandle->getChild("cube"+std::to_string(x)+std::to_string(y)+std::to_string(z)).getModel().setTexture(rubiksTexture);
             }
+    /* DEBUG for highlighting functionality
+    rubiksCubeHandle->getChild("cube222").addChild("highlight", std::make_unique<LivingObject>(std::make_unique<Cube>(13/36.f)));
+    rubiksCubeHandle->getChild("cube222").getChild("highlight").getModel().setTexture(highlightTexture);
+    rubiksCubeHandle->getChild("cube222").getChild("highlight").printDebug();*/
+    
     world.addObject("Rubiks Cube", std::move(rubiksCubeHandle));
 
     shader = ShaderUtil::CreateShaderProgram("shaders/shader.vert", "shaders/shader.frag");
@@ -80,7 +88,7 @@ void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const st
     // don't bother drawing empties
     if (vertCount > 0)
     {
-        glm::mat4 model = glm::translate(glm::mat4(1.0f), object->getPosition());
+        glm::mat4 model = glm::translate(glm::mat4(1.0f), object->getWorldPosition());
         model *= glm::mat4_cast(object->getRotation());
         glm::mat4 modelViewProjection = viewProjection * model;
 
