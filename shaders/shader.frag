@@ -1,8 +1,12 @@
 #version 330 core
 
+in vec2 vUV;
+
 out vec4 FragColor;
+
+uniform sampler2D uTex;
 
 void main()
 {
-    FragColor=vec4(1.f,.5f,.2f,1.f);
+    FragColor=texture(uTex, vUV);
 }

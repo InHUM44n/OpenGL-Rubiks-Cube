@@ -24,6 +24,13 @@ add_custom_target(copy_shaders ALL
     "${CMAKE_BINARY_DIR}/shaders"
 )
 
+file(GLOB TEXTURES "*.jpg" "*.png")
+add_custom_target(copy_textures ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    "${CMAKE_SOURCE_DIR}/textures"
+    "${CMAKE_BINARY_DIR}/textures"
+)
+
 add_executable(OGLRubiksCube ${SRC_FILES})
 
 target_link_libraries(OGLRubiksCube

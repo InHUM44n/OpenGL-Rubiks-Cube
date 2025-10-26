@@ -11,43 +11,48 @@
 #include "world.h"
 #include "living_object.h"
 #include "empty.h"
-#include "cube.h"
+#include "rubiks_cube_part.h"
 
-void RubiksCube::Initialize()
+void RubiksCubeGame::Initialize()
 {
-    world.getCamera().setPosition(glm::vec3(3.0f, 2.0f, 1.0f));
+    world.getCamera().setPosition(glm::vec3(3.0f, 2.0f, 1.5f));
+    world.getCamera().pointAt(glm::vec3(0.0f, 0.0f, 0.0f));
 
-    std::unique_ptr<LivingObject> empty = std::make_unique<LivingObject>(std::make_unique<Empty>());
-    world.addObject("empty", std::move(empty));
-    LivingObject* emptyptr = &world.getObject("empty");
+    // Shared Texture for all cubelets
+    std::shared_ptr<Texture> rubiksTexture = std::make_shared<Texture>();
+    rubiksTexture->loadFromFile("textures/Texture.jpg");
 
+    std::unique_ptr<LivingObject> rubiksCubeHandle = std::make_unique<LivingObject>(std::make_unique<Empty>());
     for (int x = 0; x < 3; ++x)
         for (int y = 0; y < 3; ++y)
             for (int z = 0; z < 3; ++z)
             {
-                emptyptr->addChild("cube"+std::to_string(x)+std::to_string(y)+std::to_string(z), std::make_unique<LivingObject>(std::make_unique<Cube>(1/3.f)));
-                emptyptr->getChild("cube"+std::to_string(x)+std::to_string(y)+std::to_string(z)).setPosition(glm::vec3(static_cast<float>(x-2) * 2/3.f, static_cast<float>(y-2) * 2/3.f, static_cast<float>(z-2) * 2/3.f));
+                rubiksCubeHandle->addChild("cube"+std::to_string(x)+std::to_string(y)+std::to_string(z), std::make_unique<LivingObject>(std::make_unique<RubiksCubePart>(1.0f/3.0f)));
+                rubiksCubeHandle->getChild("cube"+std::to_string(x)+std::to_string(y)+std::to_string(z)).setPosition(glm::vec3(static_cast<float>(x-1) * 2/3.f, static_cast<float>(y-1) * 2/3.f, static_cast<float>(z-1) * 2/3.f));
+                rubiksCubeHandle->getChild("cube"+std::to_string(x)+std::to_string(y)+std::to_string(z)).getModel().setTexture(rubiksTexture);
             }
-    
+    world.addObject("Rubiks Cube", std::move(rubiksCubeHandle));
+
     shader = ShaderUtil::CreateShaderProgram("shaders/shader.vert", "shaders/shader.frag");
 }
 
-void RubiksCube::rotate(Face facing, Selection selected, Direction direction)
+void RubiksCubeGame::rotate(Face facing, Selection selected, Direction direction)
 {
 
 }
 
-void RubiksCube::Update(const double& deltaTime)
+void RubiksCubeGame::Update(const double& deltaTime)
 {
-    world.getCamera().pointAt(glm::vec3(0,0,0));
+    // for testing
+    // world.getObject("Rubiks Cube").getChild("cube222").setRotation(glm::quat(glm::vec3(0, 0, sin(glfwGetTime()))));
 }
 
-void RubiksCube::ClearResources()
+void RubiksCubeGame::ClearResources()
 {
 
 }
 
-void RubiksCube::Render(const float& aspectRatio)
+void RubiksCubeGame::Render(const float& aspectRatio)
 {
     Camera* camera = &getWorld().getCamera();
     glm::mat4 rotation = glm::mat4_cast(glm::conjugate(camera->getRotation())); // inverse rotation
@@ -68,9 +73,9 @@ void RubiksCube::Render(const float& aspectRatio)
         std::cout << "OpenGL Error: " << error << std::endl;
 }
 
-void RubiksCube::renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc) const
+void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc) const
 {
-    GLsizei vertCount = static_cast<GLsizei>(object->getModel().getVerts().size() / 3);
+    GLsizei vertCount = static_cast<GLsizei>(object->getModel().getVerts().size() / 5);
 
     // don't bother drawing empties
     if (vertCount > 0)

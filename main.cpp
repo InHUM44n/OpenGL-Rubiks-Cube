@@ -45,6 +45,8 @@ void RunCoreLoop(GLFWwindow* window)
         glEnable(GL_DEPTH_TEST);
         glDisable(GL_CULL_FACE);
         glDepthFunc(GL_LEQUAL);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glfwWindowHint(GLFW_SAMPLES, 4);
         glClearColor(0.0f, 0.1f, 0.2f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         
@@ -69,8 +71,8 @@ void CleanUp(GLFWwindow* window)
 
 int main()
 {
-    RubiksCube rubiksCube;
-    gUsedInterface = &rubiksCube;
+    RubiksCubeGame game;
+    gUsedInterface = &game;
     GLFWwindow* window = InitializeSystem();
     
     gUsedInterface->Initialize();

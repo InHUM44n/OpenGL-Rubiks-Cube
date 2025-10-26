@@ -21,7 +21,7 @@ public:
 
     const glm::vec3& getPosition() const {return position;}
     void setPosition(const glm::vec3& newPosition) {this->position = newPosition;}
-    glm::vec3 getAccumulatedPosition() const;
+    glm::vec3 getWorldPosition() const;
 
     const glm::quat& getRotation() const {return rotation;}
     void setRotation(const glm::quat& newRotation) {this->rotation = newRotation;}

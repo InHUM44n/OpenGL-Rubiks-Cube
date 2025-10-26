@@ -4,69 +4,71 @@
 
 Cube::Cube(const float& size)
 {
-    std::vector<glm::vec3> triangleCoordinatesVec3;
-    // Fläche 1
-    triangleCoordinatesVec3.push_back(glm::vec3(size, size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(size, size, -size));
-    
-    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, -size));
-    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(size, size, -size));
-    
-    // Fläche 2
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, -size));
+    std::vector<float> vertexData;
 
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, -size));
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, -size));
-    
-    // Fläche 3
-    triangleCoordinatesVec3.push_back(glm::vec3(size, size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(size, size, -size));
-    
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, -size));
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(size, size, -size));
-    
-    // Fläche 4
-    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, -size));
+    // helper function
+    auto pushVertex = [&](const glm::vec3& position, const glm::vec2& uv)
+    {
+        vertexData.push_back(position.x);
+        vertexData.push_back(position.y);
+        vertexData.push_back(position.z);
+        vertexData.push_back(uv.x);
+        vertexData.push_back(uv.y);
+    };
 
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, -size));
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, -size));
+    // Surface 1
+    pushVertex(glm::vec3(size, size, size), glm::vec2(0.0f, 0.0f));
+    pushVertex(glm::vec3(size, -size, size), glm::vec2(0.0f, 1.0f));
+    pushVertex(glm::vec3(size, size, -size), glm::vec2(1.0f, 0.0f));
     
-    // Fläche 5
-    triangleCoordinatesVec3.push_back(glm::vec3(size, size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, size));
+    pushVertex(glm::vec3(size, -size, -size), glm::vec2(1.0f, 1.0f));
+    pushVertex(glm::vec3(size, -size, size), glm::vec2(0.0f, 1.0f));
+    pushVertex(glm::vec3(size, size, -size), glm::vec2(1.0f, 0.0f));
+    
+    // Surface 2
+    pushVertex(glm::vec3(-size, size, size), glm::vec2(0.0f, 0.0f));
+    pushVertex(glm::vec3(-size, -size, size), glm::vec2(0.0f, 1.0f));
+    pushVertex(glm::vec3(-size, size, -size), glm::vec2(1.0f, 0.0f));
 
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, size));
-    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, size));
+    pushVertex(glm::vec3(-size, -size, -size), glm::vec2(1.0f, 1.0f));
+    pushVertex(glm::vec3(-size, -size, size), glm::vec2(0.0f, 1.0f));
+    pushVertex(glm::vec3(-size, size, -size), glm::vec2(1.0f, 0.0f));
     
-    // Fläche 6
-    triangleCoordinatesVec3.push_back(glm::vec3(size, size, -size));
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, -size));
-    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, -size));
+    // Surface 3
+    pushVertex(glm::vec3(size, size, size), glm::vec2(0.0f, 0.0f));
+    pushVertex(glm::vec3(-size, size, size), glm::vec2(0.0f, 1.0f));
+    pushVertex(glm::vec3(size, size, -size), glm::vec2(1.0f, 0.0f));
+    
+    pushVertex(glm::vec3(-size, size, -size), glm::vec2(1.0f, 1.0f));
+    pushVertex(glm::vec3(-size, size, size), glm::vec2(0.0f, 1.0f));
+    pushVertex(glm::vec3(size, size, -size), glm::vec2(1.0f, 0.0f));
+    
+    // Surface 4
+    pushVertex(glm::vec3(size, -size, size), glm::vec2(0.0f, 0.0f));
+    pushVertex(glm::vec3(-size, -size, size), glm::vec2(0.0f, 1.0f));
+    pushVertex(glm::vec3(size, -size, -size), glm::vec2(1.0f, 0.0f));
 
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, -size, -size));
-    triangleCoordinatesVec3.push_back(glm::vec3(-size, size, -size));
-    triangleCoordinatesVec3.push_back(glm::vec3(size, -size, -size));
+    pushVertex(glm::vec3(-size, -size, -size), glm::vec2(1.0f, 1.0f));
+    pushVertex(glm::vec3(-size, -size, size), glm::vec2(0.0f, 1.0f));
+    pushVertex(glm::vec3(size, -size, -size), glm::vec2(1.0f, 0.0f));
     
-    triangleCoordinates.reserve(triangleCoordinates.size() * 3);
-    for (const auto& v : triangleCoordinatesVec3) {
-        triangleCoordinates.push_back(v.x);
-        triangleCoordinates.push_back(v.y);
-        triangleCoordinates.push_back(v.z);
-    }
+    // Surface 5
+    pushVertex(glm::vec3(size, size, size), glm::vec2(0.0f, 0.0f));
+    pushVertex(glm::vec3(-size, size, size), glm::vec2(0.0f, 1.0f));
+    pushVertex(glm::vec3(size, -size, size), glm::vec2(1.0f, 0.0f));
+
+    pushVertex(glm::vec3(-size, -size, size), glm::vec2(1.0f, 1.0f));
+    pushVertex(glm::vec3(-size, size, size), glm::vec2(0.0f, 1.0f));
+    pushVertex(glm::vec3(size, -size, size), glm::vec2(1.0f, 0.0f));
     
-    std::vector<unsigned int> indices;
+    // Surface 6
+    pushVertex(glm::vec3(size, size, -size), glm::vec2(0.0f, 0.0f));
+    pushVertex(glm::vec3(-size, size, -size), glm::vec2(0.0f, 1.0f));
+    pushVertex(glm::vec3(size, -size, -size), glm::vec2(1.0f, 0.0f));
+
+    pushVertex(glm::vec3(-size, -size, -size), glm::vec2(1.0f, 1.0f));
+    pushVertex(glm::vec3(-size, size, -size), glm::vec2(0.0f, 1.0f));
+    pushVertex(glm::vec3(size, -size, -size), glm::vec2(1.0f, 0.0f));
     
-    setup(triangleCoordinates);
+    setup(vertexData);
 }

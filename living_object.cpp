@@ -11,7 +11,7 @@ LivingObject::LivingObject(std::unique_ptr<IModel> model)
     position = glm::vec3(0,0,0);
 }
 
-glm::vec3 LivingObject::getAccumulatedPosition() const
+glm::vec3 LivingObject::getWorldPosition() const
 {
     LivingObject* currentParent = parent;
     glm::vec3 accumulatedPosition = position;

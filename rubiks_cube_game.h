@@ -8,10 +8,10 @@
 #include "ShaderUtil.h"
 #include "world.h"
 
-class RubiksCube : public GameInterface
+class RubiksCubeGame : public GameInterface
 {
 public:
-    RubiksCube() {};
+    RubiksCubeGame() {};
     enum class Face
     {
         Top,
@@ -44,6 +44,6 @@ public:
 private:
     virtual void renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc) const;
     World world;
-    void rotate(RubiksCube::Face facing, RubiksCube::Selection selected, RubiksCube::Direction direction);
+    void rotate(RubiksCubeGame::Face facing, RubiksCubeGame::Selection selected, RubiksCubeGame::Direction direction);
     unsigned int shader;
 };
