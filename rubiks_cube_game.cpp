@@ -25,7 +25,7 @@ void RubiksCubeGame::Initialize()
     std::shared_ptr<Texture> highlightTexture = std::make_shared<Texture>();
     highlightTexture->loadFromFile("textures/Highlight.png");
     std::shared_ptr<Texture> yellowHighlightTexture = std::make_shared<Texture>();
-    highlightTexture->loadFromFile("textures/HighlightYellow");
+    highlightTexture->loadFromFile("textures/HighlightYellow.png");
 
     std::unique_ptr<LivingObject> rubiksCubeHandle = std::make_unique<LivingObject>(std::make_unique<Empty>());
     for (int x = 0; x < 3; ++x)
@@ -53,8 +53,39 @@ void RubiksCubeGame::rotate(Face facing, Selection selected, Direction direction
 
 void RubiksCubeGame::Update(const double& deltaTime)
 {
-    // for testing
+    // debug transforms
     // world.getObject("Rubiks Cube").getChild("cube222").setRotation(glm::normalize(glm::quat(glm::vec3(0, 0, sin(glfwGetTime())))));
+    // debug for cursor position
+    // std::cout << "Cursor Position: " << lastCursorPosition[0] << ", " << lastCursorPosition[1] << std::endl;
+    double currentCursorPosition[2];
+    glfwGetCursorPos(getWindow(), &currentCursorPosition[0], &currentCursorPosition[1]);
+    // Cube rotation
+    if (glfwGetMouseButton(getWindow(), GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS)
+    {
+        double cursorDifferenceX = currentCursorPosition[0] - lastCursorPosition[0];
+        double cursorDifferenceY = currentCursorPosition[1] - lastCursorPosition[1];
+        int windowWidth, windowHeight;
+        glfwGetFramebufferSize(getWindow(), &windowWidth, &windowHeight);
+
+        double cursorDifferencePercentageX = cursorDifferenceX / (double)windowWidth;
+        double cursorDifferencePercentageY = cursorDifferenceY / (double)windowHeight;
+
+        glm::vec3 cameraLookAt = world.getCamera().getPointingDirection();
+        glm::vec3 rightVector = glm::normalize(glm::cross(cameraLookAt, World::Up));
+        glm::vec3 upVector = glm::normalize(glm::cross(rightVector, cameraLookAt));
+        glm::vec3 rotationAngles = rotationFactor * (static_cast<float>(cursorDifferencePercentageY) * rightVector + static_cast<float>(cursorDifferencePercentageX) * upVector);
+        /* DEBUG
+        std::cout << "cursor Difference Percentage X: " << cursorDifferencePercentageX << std::endl;
+        std::cout << "Cursor Difference Percentage Y: " << cursorDifferencePercentageY << std::endl;
+        std::cout << "camera look at Vector: " << glm::to_string(cameraLookAt) << std::endl;
+        std::cout << "right Vector: " << glm::to_string(rightVector) << std::endl;
+        std::cout << "up Vector: " << glm::to_string(upVector) << std::endl;
+        std::cout << "rotation Angles: " << glm::to_string(rotationAngles) << std::endl;*/
+        world.getObject("Rubiks Cube").rotate(rotationAngles);
+    }
+
+    lastCursorPosition[0] = currentCursorPosition[0];
+    lastCursorPosition[1] = currentCursorPosition[1];
 }
 
 void RubiksCubeGame::ClearResources()

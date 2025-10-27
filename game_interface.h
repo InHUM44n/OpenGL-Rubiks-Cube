@@ -16,4 +16,9 @@ public:
     virtual void Render(const float& aspectRatio) {}
     
     virtual void ClearResources() {}
+
+    virtual void setWindow(GLFWwindow* window) {this->window = window;}
+    GLFWwindow* getWindow() {return window;}
+private:
+    GLFWwindow* window;
 };

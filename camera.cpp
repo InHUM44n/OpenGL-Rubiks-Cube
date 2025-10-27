@@ -24,12 +24,12 @@ void Camera::pointAt(const glm::vec3& targetPosition)
 
 glm::vec3 Camera::getPointingDirection() const
 {
-    glm::vec3 forward = getRotation() * forward;
+    glm::vec3 forward = this->getRotation() * glm::vec3(0.0f, 0.0f, -1.0f);
     return glm::normalize(forward);
 }
 
 void Camera::printDebug() const
 {
     LivingObject::printDebug();
-    std::cout << glm::to_string(getPointingDirection()) << std::endl;
+    std::cout << "Camera pointing towards: " << glm::to_string(getPointingDirection()) << std::endl;
 }

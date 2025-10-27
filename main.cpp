@@ -83,6 +83,7 @@ int main()
     GLFWwindow* window = InitializeSystem();
     
     gUsedInterface->Initialize();
+    gUsedInterface->setWindow(window);
     
     RunCoreLoop(window);
     

@@ -57,6 +57,11 @@ glm::vec3 LivingObject::getRotationEuler()
     return glm::eulerAngles(rotation);
 }
 
+void LivingObject::rotate(const glm::vec3& eulerAngles)
+{
+    rotation = glm::normalize(glm::quat(eulerAngles) * rotation);
+}
+
 void LivingObject::printDebug() const
 {
     std::cout << "Local Position: " << glm::to_string(position) << std::endl;

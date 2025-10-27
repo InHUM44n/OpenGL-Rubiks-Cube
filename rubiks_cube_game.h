@@ -2,7 +2,6 @@
 
 #include <glm/glm.hpp>
 #include <glm/ext.hpp>
-#include <chrono>
 
 #include "game_interface.h"
 #include "ShaderUtil.h"
@@ -46,4 +45,6 @@ private:
     World world;
     void rotate(RubiksCubeGame::Face facing, RubiksCubeGame::Selection selected, RubiksCubeGame::Direction direction);
     unsigned int shader;
+    float rotationFactor = 5.f;
+    double lastCursorPosition[2];
 };

@@ -27,7 +27,7 @@ public:
     void setRotation(const glm::quat& newRotation) {this->rotation = newRotation;}
     glm::vec3 getRotationEuler();
     glm::quat getWorldRotation() const;
-    void rotate(glm::vec3 euler_rotation);
+    void rotate(const glm::vec3& euler_rotation);
 
     void moveChildren(LivingObject* newParent);
     const std::map<std::string, std::unique_ptr<LivingObject>>& getChildren() {return children;}
