@@ -52,7 +52,7 @@ void RubiksCubeGame::rotate(Face facing, Selection selected, Direction direction
 void RubiksCubeGame::Update(const double& deltaTime)
 {
     // for testing
-    // world.getObject("Rubiks Cube").getChild("cube222").setRotation(glm::quat(glm::vec3(0, 0, sin(glfwGetTime()))));
+    // world.getObject("Rubiks Cube").getChild("cube222").setRotation(glm::normalize(glm::quat(glm::vec3(0, 0, sin(glfwGetTime())))));
 }
 
 void RubiksCubeGame::ClearResources()
@@ -89,7 +89,7 @@ void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const st
     if (vertCount > 0)
     {
         glm::mat4 model = glm::translate(glm::mat4(1.0f), object->getWorldPosition());
-        model *= glm::mat4_cast(object->getRotation());
+        model *= glm::mat4_cast(object->getWorldRotation());
         glm::mat4 modelViewProjection = viewProjection * model;
 
         glUniformMatrix4fv(mvpLoc, 1, GL_FALSE, glm::value_ptr(modelViewProjection));
