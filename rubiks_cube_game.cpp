@@ -24,6 +24,8 @@ void RubiksCubeGame::Initialize()
     rubiksTexture->loadFromFile("textures/Texture.jpg");
     std::shared_ptr<Texture> highlightTexture = std::make_shared<Texture>();
     highlightTexture->loadFromFile("textures/Highlight.png");
+    std::shared_ptr<Texture> yellowHighlightTexture = std::make_shared<Texture>();
+    highlightTexture->loadFromFile("textures/HighlightYellow");
 
     std::unique_ptr<LivingObject> rubiksCubeHandle = std::make_unique<LivingObject>(std::make_unique<Empty>());
     for (int x = 0; x < 3; ++x)
