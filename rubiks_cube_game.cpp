@@ -84,6 +84,36 @@ void RubiksCubeGame::Update(const double& deltaTime)
         world.getObject("Rubiks Cube").rotate(rotationAngles);
     }
 
+    // looking at face detection
+    glm::vec3 cameraForward = world.getCamera().getPointingDirection();
+    std::cout << "Camera Pointing Vector: " << glm::to_string(cameraForward) << std::endl;
+    std::vector<glm::vec3> cubeFaceNormals =
+    {
+        { 0, 0, 1 },  // +Z: Face 1
+        { 0, 1, 0 },  // +Y: Face 2
+        { 1, 0, 0 },  // +X: Face 3
+        { 0, 0,-1 },  // -Z: Face 4
+        { 0,-1, 0 },  // -Y: Face 5
+        {-1, 0, 0 }   // -X: Face 6
+    };
+    glm::quat cubeRotation = world.getObject("Rubiks Cube").getRotation();
+    for (auto& n : cubeFaceNormals)
+        n = cubeRotation * n;
+
+    glm::vec3 cubeToCamera = glm::normalize(world.getCamera().getPosition());
+    float maxDot = -1.0f;
+    int visibleFaceIndex = -1;
+    for (int i = 0; i < cubeFaceNormals.size(); ++i)
+    {
+        float dotVal = glm::dot(cubeFaceNormals[i], cubeToCamera);
+        if (dotVal > maxDot)
+        {
+            maxDot = dotVal;
+            visibleFaceIndex = i+1;
+        }
+    }
+    std::cout << "visible Face: " << visibleFaceIndex << std::endl;
+
     lastCursorPosition[0] = currentCursorPosition[0];
     lastCursorPosition[1] = currentCursorPosition[1];
 }

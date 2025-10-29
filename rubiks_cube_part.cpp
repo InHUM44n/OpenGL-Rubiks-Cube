@@ -3,7 +3,7 @@
 RubiksCubePart::RubiksCubePart(const float& size)
 {
     float texelSize = 0.125f;
-    float currentTexelOffset = 0.0f;
+    float currentTexelOffset = -0.125f;
 
     // helper function
     auto pushVertex = [&](const glm::vec3& position, const glm::vec2& uv)
@@ -14,7 +14,6 @@ RubiksCubePart::RubiksCubePart(const float& size)
         triangleCoordinates.push_back(uv.x);
         triangleCoordinates.push_back(uv.y);
     };
-
     // Up (Z+)
     pushVertex(glm::vec3(size, size, size), glm::vec2(currentTexelOffset, 0.0f));
     pushVertex(glm::vec3(-size, size, size), glm::vec2(currentTexelOffset, texelSize));
