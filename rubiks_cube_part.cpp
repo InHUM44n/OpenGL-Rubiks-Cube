@@ -3,6 +3,7 @@
 RubiksCubePart::RubiksCubePart(const float& size)
 {
     float texelSize = 0.125f;
+    // TODO: find out why the texels are always offset by 1
     float currentTexelOffset = -0.125f;
 
     // helper function
