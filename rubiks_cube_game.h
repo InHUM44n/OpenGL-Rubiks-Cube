@@ -14,11 +14,11 @@ public:
     enum class Face
     {
         Top,
-        Bottom,
+        Right,
         Front,
-        Back,
+        Down,
         Left,
-        Right
+        Back
     };
     enum class Selection
     {
@@ -40,6 +40,7 @@ public:
     virtual void ClearResources() override;
     virtual void Render(const float& aspectRatio) override;
     World& getWorld() {return world;}
+    void deselectCubelet(const std::string& cubelet);
 private:
     virtual void renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc) const;
     World world;
@@ -47,4 +48,8 @@ private:
     unsigned int shader;
     float rotationFactor = 5.f;
     double lastCursorPosition[2];
+    std::string lastSelected = "";
+    std::shared_ptr<Texture> rubiksTexture;
+    std::shared_ptr<Texture> highlightTexture;
+    std::shared_ptr<Texture> yellowHighlightTexture;
 };

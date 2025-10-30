@@ -20,11 +20,11 @@ void RubiksCubeGame::Initialize()
     world.getCamera().pointAt(glm::vec3(0.0f, 0.0f, 0.0f));
 
     // Shared Texture for all cubelets
-    std::shared_ptr<Texture> rubiksTexture = std::make_shared<Texture>();
+    rubiksTexture = std::make_shared<Texture>();
     rubiksTexture->loadFromFile("textures/Texture.jpg");
-    std::shared_ptr<Texture> highlightTexture = std::make_shared<Texture>();
+    highlightTexture = std::make_shared<Texture>();
     highlightTexture->loadFromFile("textures/Highlight.png");
-    std::shared_ptr<Texture> yellowHighlightTexture = std::make_shared<Texture>();
+    yellowHighlightTexture = std::make_shared<Texture>();
     highlightTexture->loadFromFile("textures/HighlightYellow.png");
 
     std::unique_ptr<LivingObject> rubiksCubeHandle = std::make_unique<LivingObject>(std::make_unique<Empty>());
@@ -64,6 +64,8 @@ void RubiksCubeGame::Update(const double& deltaTime)
     {
         double cursorDifferenceX = currentCursorPosition[0] - lastCursorPosition[0];
         double cursorDifferenceY = currentCursorPosition[1] - lastCursorPosition[1];
+        if ((cursorDifferenceX > 0.0f || cursorDifferenceY > 0.0f) && lastSelected != "")
+            deselectCubelet(lastSelected);
         int windowWidth, windowHeight;
         glfwGetFramebufferSize(getWindow(), &windowWidth, &windowHeight);
 
@@ -113,6 +115,18 @@ void RubiksCubeGame::Update(const double& deltaTime)
     }
     // Debug
     // std::cout << "visible Face: " << visibleFaceIndex << std::endl;
+    
+    if (glfwGetKey(getWindow(), GLFW_KEY_KP_5) == GLFW_PRESS)
+    {
+        if (lastSelected != "")
+        {
+            deselectCubelet(lastSelected);
+        }
+        //testing
+        std::unique_ptr<LivingObject> highlight = std::make_unique<LivingObject>(std::make_unique<Cube>(7/18.0f));
+        highlight->getModel().setTexture(highlightTexture);
+        world.getObject("Rubiks Cube").getChild("cube211").addChild("highlight", std::move(highlight));
+    }
 
     lastCursorPosition[0] = currentCursorPosition[0];
     lastCursorPosition[1] = currentCursorPosition[1];
@@ -166,4 +180,10 @@ void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const st
     {
         renderObjectsRecursively(aspectRatio, childPair.second, viewProjection, mvpLoc);
     }
+}
+
+void RubiksCubeGame::deselectCubelet(const std::string& cubelet)
+{
+    world.getObject("Rubiks Cube").getChild(cubelet).removeChild("highlight");
+    lastSelected = "";
 }
