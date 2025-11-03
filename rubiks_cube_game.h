@@ -13,12 +13,12 @@ public:
     RubiksCubeGame() {};
     enum class Face
     {
-        Top,
-        Right,
-        Front,
-        Down,
-        Left,
-        Back
+        Top=1,
+        Right=2,
+        Front=3,
+        Down=4,
+        Left=5,
+        Back=6
     };
     enum class Selection
     {
@@ -36,12 +36,16 @@ public:
         Right
     };
     virtual void Initialize() override;
+    virtual void Initialize(GLFWwindow* window) override;
     virtual void Update(const double& deltaTime) override;
     virtual void ClearResources() override;
     virtual void Render(const float& aspectRatio) override;
     World& getWorld() {return world;}
     void deselectCubelet(const std::string& cubelet);
+    std::string getCubeletFromKeyPad(const int& x, const int& y);
 private:
+    static void staticKeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
+    void keyCallback(int key, int scancode, int action, int mods);
     virtual void renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc) const;
     World world;
     void rotate(RubiksCubeGame::Face facing, RubiksCubeGame::Selection selected, RubiksCubeGame::Direction direction);
@@ -52,4 +56,6 @@ private:
     std::shared_ptr<Texture> rubiksTexture;
     std::shared_ptr<Texture> highlightTexture;
     std::shared_ptr<Texture> yellowHighlightTexture;
+    int visibleFaceIndex;
+    glm::vec3 visibleFaceNormal;
 };

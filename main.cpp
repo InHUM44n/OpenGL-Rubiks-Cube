@@ -6,6 +6,7 @@
 #include "ShaderUtil.h"
 #include "game_interface.h"
 #include "rubiks_cube_game.h"
+#include <iostream>
 
 GameInterface* gUsedInterface;
 
@@ -82,8 +83,7 @@ int main()
     gUsedInterface = &game;
     GLFWwindow* window = InitializeSystem();
     
-    gUsedInterface->Initialize();
-    gUsedInterface->setWindow(window);
+    gUsedInterface->Initialize(window);
     
     RunCoreLoop(window);
     

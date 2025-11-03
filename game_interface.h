@@ -10,7 +10,7 @@ class GameInterface
 {
 public:
     virtual void Initialize() {}
-    virtual void Initialize(GLFWwindow* window) {Initialize();}
+    virtual void Initialize(GLFWwindow* window) {Initialize(); this->window=window;}
     
     virtual void Update(const double& deltaTime) {}
     virtual void Render(const float& aspectRatio) {}
