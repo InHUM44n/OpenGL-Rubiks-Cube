@@ -454,6 +454,7 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
             for (int j=0;j<3;j++)
             {
                 LivingObject* currentCube = &world.getObject("Rubiks Cube").getChild(std::string("cube")+selectedCubelet[4]+std::to_string(i)+std::to_string(j));
+                cubeletsToRefresh.push_back(std::string("cube")+std::to_string(i)+selectedCubelet[5]+std::to_string(j));
                 cubeletsToRotate.push_back(currentCube);
                 rotationStart[currentCube] = currentCube->getRotation();
                 rotationEnd[currentCube] = rotationStart[currentCube] * glm::angleAxis(glm::radians(-90.0f), rotateAround);
@@ -469,6 +470,7 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
             for (int j=0;j<3;j++)
             {
                 LivingObject* currentCube = &world.getObject("Rubiks Cube").getChild(std::string("cube")+std::to_string(i)+selectedCubelet[5]+std::to_string(j));
+                cubeletsToRefresh.push_back(std::string("cube")+std::to_string(i)+selectedCubelet[5]+std::to_string(j));
                 cubeletsToRotate.push_back(currentCube);
                 rotationStart[currentCube] = currentCube->getRotation();
                 rotationEnd[currentCube] = rotationStart[currentCube] * glm::angleAxis(glm::radians(-90.0f), rotateAround);
@@ -484,6 +486,7 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
             for (int j=0;j<3;j++)
             {
                 LivingObject* currentCube = &world.getObject("Rubiks Cube").getChild(std::string("cube")+std::to_string(i)+std::to_string(j)+selectedCubelet[6]);
+                cubeletsToRefresh.push_back(std::string("cube")+std::to_string(i)+selectedCubelet[5]+std::to_string(j));
                 cubeletsToRotate.push_back(currentCube);
                 rotationStart[currentCube] = currentCube->getRotation();
                 rotationEnd[currentCube] = rotationStart[currentCube] * glm::angleAxis(glm::radians(-90.0f), rotateAround);
@@ -502,4 +505,25 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
 glm::vec2 RubiksCubeGame::nLerp(const glm::vec2& startPosition, const glm::vec2& endPosition, const float& progress)
 {
     return glm::normalize(glm::mix(startPosition, endPosition, progress));
+}
+
+void RubiksCubeGame::refreshCubelets()
+{
+    // TODO: find a better solution
+    LivingObject* rubiksCube = &world.getObject("Rubiks Cube");
+    std::unique_ptr<LivingObject> temporaryContainer = std::make_unique<LivingObject>(std::make_unique<Empty>());
+    for (std::string& cubeletName : cubeletsToRefresh)
+    {
+        std::unique_ptr<LivingObject> newCubelet = rubiksCube->moveChild(cubeletName);
+        int x,y,z;
+        x = newCubelet->getPosition().x > 0.1f ? 2 : (newCubelet->getPosition().x > -0.1f) ? 1 : 0;
+        y = newCubelet->getPosition().y > 0.1f ? 2 : (newCubelet->getPosition().y > -0.1f) ? 1 : 0;
+        z = newCubelet->getPosition().z > 0.1f ? 2 : (newCubelet->getPosition().z > -0.1f) ? 1 : 0;
+        std::string newCubeletName = std::string("cube")+std::to_string(x)+std::to_string(y)+std::to_string(z);
+        temporaryContainer->addChild(newCubeletName, std::move(newCubelet));
+    }
+    for (auto& child : temporaryContainer->getChildren())
+    {
+        rubiksCube->addChild(child.first, temporaryContainer->moveChild(child.first));
+    }
 }

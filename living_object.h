@@ -33,6 +33,7 @@ public:
     const std::map<std::string, std::unique_ptr<LivingObject>>& getChildren() {return children;}
     LivingObject& getChild(const std::string& name);
     void removeChild(const std::string& name);
+    std::unique_ptr<LivingObject> moveChild(const std::string& childName);
     void addChild(const std::string& name, std::unique_ptr<LivingObject> object);
 
     void setModel(std::unique_ptr<IModel> model) {

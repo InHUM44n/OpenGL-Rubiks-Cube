@@ -64,6 +64,7 @@ private:
     void keyCallback(int key, int scancode, int action, int mods);
     virtual void renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc) const;
     glm::vec2 nLerp(const glm::vec2& startPosition, const glm::vec2& endPosition, const float& progress);
+    void refreshCubelets();
     World world;
     void rotate(const Direction& rotationDirection);
     unsigned int shader;
@@ -85,5 +86,6 @@ private:
     std::map<LivingObject*, float> distanceFromAxis;
     bool isRotating = false;
     double rotationStartTime;
+    std::vector<std::string> cubeletsToRefresh;
     constexpr static double ROTATION_DURATION = 0.3;
 };

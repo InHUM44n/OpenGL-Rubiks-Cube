@@ -52,6 +52,11 @@ void LivingObject::removeChild(const std::string& name)
     children.erase(name);
 }
 
+std::unique_ptr<LivingObject> LivingObject::moveChild(const std::string& childName)
+{
+    return std::move(children.at(childName));
+}
+
 glm::vec3 LivingObject::getRotationEuler()
 {
     return glm::eulerAngles(rotation);
