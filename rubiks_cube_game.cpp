@@ -279,7 +279,7 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
         { Face::Top, glm::vec3(1.0f, 0.0f, 0.0f) },
         { Face::Right, glm::vec3(0.0f, 0.0f, 1.0f) },
         { Face::Front, glm::vec3(0.0f, 0.0f, 1.0f) },
-        { Face::Down, glm::vec3(-1.0f, 0.0f, 0.0f) },
+        { Face::Down, glm::vec3(1.0f, 0.0f, 0.0f) },
         { Face::Left, glm::vec3(0.0f, 0.0f, 1.0f) },
         { Face::Back, glm::vec3(0.0f, 0.0f, 1.0f) }
     };
@@ -374,7 +374,7 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
             return "cube"+std::to_string(rotatedY)+std::to_string(-(rotatedX-2))+"2";
             break;
         case Face::Down:
-            return "cube"+std::to_string(rotatedY)+std::to_string(rotatedY)+"0";
+            return "cube"+std::to_string(rotatedY)+std::to_string(rotatedX)+"0";
             break;
         case Face::Left:
             return "cube"+std::to_string(rotatedX)+"0"+std::to_string(rotatedY);
@@ -382,5 +382,7 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
         case Face::Right:
             return "cube"+std::to_string(-(rotatedX-2))+"2"+std::to_string(rotatedY);
             break;
+        default:
+            return "";
     }
 }
