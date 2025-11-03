@@ -20,20 +20,18 @@ public:
         Left=5,
         Back=6
     };
-    enum class Selection
-    {
-        Left,
-        Right,
-        Top,
-        Bottom,
-        Mid
-    };
     enum class Direction
     {
         Up,
+        Right,
         Down,
-        Left,
-        Right
+        Left
+    };
+    std::map<Direction, std::string> directionStrings = {
+        { Direction::Up, "Up"},
+        { Direction::Down, "Down"},
+        { Direction::Left, "Left"},
+        { Direction::Right, "Right"}
     };
     std::vector<glm::vec3> cubeFaceNormals =
     {
@@ -78,4 +76,9 @@ private:
     int visibleFaceIndex;
     glm::vec3 visibleFaceNormal;
     int rotationSteps;
+    std::vector<LivingObject*> rotatingCubelets;
+    glm::quat rotationEnd;
+    bool isRotating = false;
+    double rotationStartTime;
+    constexpr static double ROTATION_DURATION = 0.3;
 };

@@ -120,6 +120,29 @@ void RubiksCubeGame::Update(const double& deltaTime)
     // Debug
     // std::cout << "visible Face: " << visibleFaceIndex << std::endl;
 
+    // rotation Animation
+    if (isRotating)
+    {
+        double currentTime = glfwGetTime();
+        double timeSpentOnAnimation = currentTime - rotationStartTime;
+        if (timeSpentOnAnimation < ROTATION_DURATION)
+        {
+            for (LivingObject*& cubelet : rotatingCubelets)
+            {
+                cubelet->setRotation(glm::lerp(glm::quat(1,0,0,0),rotationEnd,static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION)));
+            }
+        }
+        else
+        {
+            for (LivingObject*& cubelet : rotatingCubelets)
+            {
+                cubelet->setRotation(rotationEnd);
+            }
+            isRotating = false;
+            rotatingCubelets.clear();
+        } 
+    }
+
     lastCursorPosition[0] = currentCursorPosition[0];
     lastCursorPosition[1] = currentCursorPosition[1];
 }
@@ -236,19 +259,19 @@ void RubiksCubeGame::keyCallback(int key, int scancode, int action, int mods)
                 newSelection = getCubeletFromKeyPad(2, 2);
                 break;
             case GLFW_KEY_UP:
-                if (selectedCubelet != "")
+                if (selectedCubelet != "" && !isRotating)
                     rotate(Direction::Up);
                 break;
             case GLFW_KEY_DOWN:
-                if (selectedCubelet != "")
+                if (selectedCubelet != "" && !isRotating)
                     rotate(Direction::Down);
                 break;
             case GLFW_KEY_LEFT:
-                if (selectedCubelet != "")
+                if (selectedCubelet != "" && !isRotating)
                     rotate(Direction::Left);
                 break;
             case GLFW_KEY_RIGHT:
-                if (selectedCubelet != "")
+                if (selectedCubelet != "" && !isRotating)
                     rotate(Direction::Right);
                 break;
         }
@@ -377,17 +400,37 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
 void RubiksCubeGame::rotate(const Direction& rotationDirection)
 {
     // Debug
-    std::map<Direction, std::string> directionStrings = {
-        { Direction::Up, "Up"},
-        { Direction::Down, "Down"},
-        { Direction::Left, "Left"},
-        { Direction::Right, "Right"}
-    };
     std::cout << "Visible face: " << visibleFaceIndex << std::endl;
     std::cout << "Selected Cubelet: " << selectedCubelet << std::endl;
     std::cout << "Rotation Steps: " << rotationSteps << std::endl;
-    std::cout << directionStrings[rotationDirection] << std::endl;
+    std::cout << "This Face's Normal Vector: " << glm::to_string(cubeFaceNormals[visibleFaceIndex-1]) << std::endl;
+    std::cout << "This Face's \"Up\" Vector: " << glm::to_string(localUp[static_cast<Face>(visibleFaceIndex)]) << std::endl;
+    glm::quat rotationQuat = glm::angleAxis(glm::radians(-90.0f * (rotationSteps+static_cast<int>(rotationDirection))), cubeFaceNormals[visibleFaceIndex - 1]);
+    glm::vec3 rotatingTowardsVector = rotationQuat * localUp[static_cast<Face>(visibleFaceIndex)];
+    std::cout << "Rotated Up Vector: " << glm::to_string(rotatingTowardsVector) << std::endl;
+    std::cout << "Rotating in camera space: " << directionStrings[rotationDirection] << std::endl;
+    std::cout << "Rotating in local space towards: " << glm::to_string(rotatingTowardsVector) << std::endl;
 
-    std::vector<std::unique_ptr<LivingObject>*> cubeletsToRotate;
-
+    std::vector<LivingObject*> cubeletsToRotate;
+    glm::vec3 rotateAround = glm::cross(rotatingTowardsVector, cubeFaceNormals[visibleFaceIndex-1]);
+    std::cout << "rotating around: " << glm::to_string(rotateAround) << std::endl;
+    if (rotateAround.x > .9f || rotateAround.x < -.9f)
+        // rotate around X-Axis
+        for (int i=0; i<3; i++)
+            for (int j=0;j<3;j++)
+                cubeletsToRotate.push_back(&world.getObject("Rubiks Cube").getChild(std::string("cube")+selectedCubelet[4]+std::to_string(i)+std::to_string(j)));
+    else if (rotateAround.y > 0.9f || rotateAround.y < -.9f)
+        // rotate around Y-Axis
+        for (int i=0; i<3; i++)
+            for (int j=0;j<3;j++)
+                cubeletsToRotate.push_back(&world.getObject("Rubiks Cube").getChild(std::string("cube")+std::to_string(i)+selectedCubelet[5]+std::to_string(j)));
+    else
+        //rotate around Z-Axis
+        for (int i=0; i<3; i++)
+            for (int j=0;j<3;j++)
+                cubeletsToRotate.push_back(&world.getObject("Rubiks Cube").getChild(std::string("cube")+std::to_string(i)+std::to_string(j)+selectedCubelet[6]));
+    rotationEnd = glm::angleAxis(glm::radians(-90.0f), rotateAround);
+    isRotating = true;
+    rotationStartTime = glfwGetTime();
+    rotatingCubelets = cubeletsToRotate;
 }
