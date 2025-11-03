@@ -130,6 +130,33 @@ void RubiksCubeGame::Update(const double& deltaTime)
             for (LivingObject*& cubelet : rotatingCubelets)
             {
                 cubelet->setRotation(glm::lerp(rotationStart[cubelet], rotationEnd[cubelet], static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION)));
+                glm::vec3 position;
+                if (positionStart[cubelet].x == positionEnd[cubelet].x)
+                {
+                    glm::vec2 start2D = glm::vec2(positionStart[cubelet].y, positionStart[cubelet].z);
+                    glm::vec2 end2D = glm::vec2(positionEnd[cubelet].y, positionEnd[cubelet].z);
+                    glm::vec2 lerp2D = nLerp(start2D, end2D, static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION));
+                    lerp2D = distanceFromAxis[cubelet] * lerp2D;
+                    position = glm::vec3(positionStart[cubelet].x, distanceFromAxis[cubelet] * lerp2D);
+                }
+                else if (positionStart[cubelet].y == positionEnd[cubelet].y)
+                {
+                    glm::vec2 start2D = glm::vec2(positionStart[cubelet].x, positionStart[cubelet].z);
+                    glm::vec2 end2D = glm::vec2(positionEnd[cubelet].x, positionEnd[cubelet].z);
+                    glm::vec2 lerp2D = nLerp(start2D, end2D, static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION));
+                    lerp2D = distanceFromAxis[cubelet] * lerp2D;
+                    position = glm::vec3(lerp2D.x, positionStart[cubelet].y, lerp2D.y);
+                }
+                else
+                {
+                    glm::vec2 start2D = glm::vec2(positionStart[cubelet].x, positionStart[cubelet].y);
+                    glm::vec2 end2D = glm::vec2(positionEnd[cubelet].x, positionEnd[cubelet].y);
+                    glm::vec2 lerp2D = nLerp(start2D, end2D, static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION));
+                    lerp2D = distanceFromAxis[cubelet] * lerp2D;
+                    position = glm::vec3(lerp2D.x, lerp2D.y, positionStart[cubelet].z);
+                }
+                float distance = distanceFromAxis[cubelet];
+                cubelet->setPosition(position);
             }
         }
         else
@@ -137,11 +164,15 @@ void RubiksCubeGame::Update(const double& deltaTime)
             for (LivingObject*& cubelet : rotatingCubelets)
             {
                 cubelet->setRotation(rotationEnd[cubelet]);
+                cubelet->setPosition(positionEnd[cubelet]);
             }
             isRotating = false;
             rotatingCubelets.clear();
             rotationStart.clear();
             rotationEnd.clear();
+            positionStart.clear();
+            positionEnd.clear();
+            distanceFromAxis.clear();
         } 
     }
 
@@ -426,6 +457,9 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
                 cubeletsToRotate.push_back(currentCube);
                 rotationStart[currentCube] = currentCube->getRotation();
                 rotationEnd[currentCube] = rotationStart[currentCube] * glm::angleAxis(glm::radians(-90.0f), rotateAround);
+                positionStart[currentCube] = currentCube->getPosition();
+                positionEnd[currentCube] = glm::angleAxis(glm::radians(-90.0f), rotateAround) * positionStart[currentCube];
+                distanceFromAxis[currentCube] = glm::distance(glm::vec3(currentCube->getPosition().x, 0.0f, 0.0f), currentCube->getPosition());
             }
     }
     else if (rotateAround.y > 0.9f || rotateAround.y < -.9f)
@@ -438,6 +472,9 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
                 cubeletsToRotate.push_back(currentCube);
                 rotationStart[currentCube] = currentCube->getRotation();
                 rotationEnd[currentCube] = rotationStart[currentCube] * glm::angleAxis(glm::radians(-90.0f), rotateAround);
+                positionStart[currentCube] = currentCube->getPosition();
+                positionEnd[currentCube] = glm::angleAxis(glm::radians(-90.0f), rotateAround) * positionStart[currentCube];
+                distanceFromAxis[currentCube] = glm::distance(glm::vec3(0.0f, currentCube->getPosition().y, 0.0f), currentCube->getPosition());
             }
     }
     else
@@ -450,6 +487,9 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
                 cubeletsToRotate.push_back(currentCube);
                 rotationStart[currentCube] = currentCube->getRotation();
                 rotationEnd[currentCube] = rotationStart[currentCube] * glm::angleAxis(glm::radians(-90.0f), rotateAround);
+                positionStart[currentCube] = currentCube->getPosition();
+                positionEnd[currentCube] = glm::angleAxis(glm::radians(-90.0f), rotateAround) * positionStart[currentCube];
+                distanceFromAxis[currentCube] = glm::distance(glm::vec3(0.0f, 0.0f, currentCube->getPosition().z), currentCube->getPosition());
             }
     }
     
@@ -457,4 +497,9 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
     isRotating = true;
     rotationStartTime = glfwGetTime();
     rotatingCubelets = cubeletsToRotate;
+}
+
+glm::vec2 RubiksCubeGame::nLerp(const glm::vec2& startPosition, const glm::vec2& endPosition, const float& progress)
+{
+    return glm::normalize(glm::mix(startPosition, endPosition, progress));
 }
