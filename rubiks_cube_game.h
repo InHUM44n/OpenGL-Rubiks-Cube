@@ -35,6 +35,24 @@ public:
         Left,
         Right
     };
+    std::vector<glm::vec3> cubeFaceNormals =
+    {
+        { 0, 0, 1 },  // +Z: Face 1
+        { 0, 1, 0 },  // +Y: Face 2
+        { 1, 0, 0 },  // +X: Face 3
+        { 0, 0,-1 },  // -Z: Face 4
+        { 0,-1, 0 },  // -Y: Face 5
+        {-1, 0, 0 }   // -X: Face 6
+    };
+    // reference "up" vector for each face
+    std::map<Face, glm::vec3> localUp = {
+        { Face::Top, glm::vec3(1.0f, 0.0f, 0.0f) },
+        { Face::Right, glm::vec3(0.0f, 0.0f, 1.0f) },
+        { Face::Front, glm::vec3(0.0f, 0.0f, 1.0f) },
+        { Face::Down, glm::vec3(1.0f, 0.0f, 0.0f) },
+        { Face::Left, glm::vec3(0.0f, 0.0f, 1.0f) },
+        { Face::Back, glm::vec3(0.0f, 0.0f, 1.0f) }
+    };
     virtual void Initialize() override;
     virtual void Initialize(GLFWwindow* window) override;
     virtual void Update(const double& deltaTime) override;
@@ -48,7 +66,7 @@ private:
     void keyCallback(int key, int scancode, int action, int mods);
     virtual void renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc) const;
     World world;
-    void rotate(std::vector<std::unique_ptr<LivingObject>*> cubeletsToRotate, const glm::vec3& rotationDirection);
+    void rotate(const Direction& rotationDirection);
     unsigned int shader;
     float rotationFactor = 5.f;
     double lastCursorPosition[2];
@@ -59,4 +77,5 @@ private:
     std::shared_ptr<Texture> yellowHighlightTexture;
     int visibleFaceIndex;
     glm::vec3 visibleFaceNormal;
+    int rotationSteps;
 };

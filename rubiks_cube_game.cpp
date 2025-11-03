@@ -56,11 +56,6 @@ void RubiksCubeGame::Initialize(GLFWwindow* window)
     Initialize();
 }
 
-void RubiksCubeGame::rotate(std::vector<std::unique_ptr<LivingObject>*> cubeletsToRotate, const glm::vec3& rotationDirection)
-{
-    
-}
-
 void RubiksCubeGame::Update(const double& deltaTime)
 {
     // debug transforms
@@ -83,6 +78,10 @@ void RubiksCubeGame::Update(const double& deltaTime)
 
         double cursorDifferencePercentageX = cursorDifferenceX / (double)windowWidth;
         double cursorDifferencePercentageY = cursorDifferenceY / (double)windowHeight;
+        if ((cursorDifferenceX > 0.0f || cursorDifferenceY > 0.0f) && selectedCubelet != "")
+        {
+            deselectCubelet(selectedCubelet);
+        }
 
         glm::vec3 cameraLookAt = world.getCamera().getPointingDirection();
         glm::vec3 rightVector = glm::normalize(glm::cross(cameraLookAt, World::Up));
@@ -99,31 +98,23 @@ void RubiksCubeGame::Update(const double& deltaTime)
     }
 
     // looking at face detection
-    std::vector<glm::vec3> cubeFaceNormals =
-    {
-        { 0, 0, 1 },  // +Z: Face 1
-        { 0, 1, 0 },  // +Y: Face 2
-        { 1, 0, 0 },  // +X: Face 3
-        { 0, 0,-1 },  // -Z: Face 4
-        { 0,-1, 0 },  // -Y: Face 5
-        {-1, 0, 0 }   // -X: Face 6
-    };
+    std::vector<glm::vec3> cubeFaceNormalsTransformed = cubeFaceNormals;
     // rotate cubeFaceNormals to align with Object
     glm::quat cubeRotation = world.getObject("Rubiks Cube").getRotation();
-    for (auto& n : cubeFaceNormals)
+    for (auto& n : cubeFaceNormalsTransformed)
         n = cubeRotation * n;
     // Cube is always at (0,0,0), so just use camera position
     glm::vec3 cubeToCamera = glm::normalize(world.getCamera().getPosition());
     // greatest dot product of normal = face pointing toward camera
     float biggestDot = -1.0f;
     visibleFaceIndex = -1;
-    for (int i = 0; i < cubeFaceNormals.size(); ++i)
+    for (int i = 0; i < cubeFaceNormalsTransformed.size(); ++i)
     {
-        if (glm::dot(cubeFaceNormals[i], cubeToCamera) > biggestDot)
+        if (glm::dot(cubeFaceNormalsTransformed[i], cubeToCamera) > biggestDot)
         {
-            biggestDot = glm::dot(cubeFaceNormals[i], cubeToCamera);
+            biggestDot = glm::dot(cubeFaceNormalsTransformed[i], cubeToCamera);
             visibleFaceIndex = i+1;
-            visibleFaceNormal = cubeFaceNormals[i];
+            visibleFaceNormal = cubeFaceNormalsTransformed[i];
         }
     }
     // Debug
@@ -205,8 +196,7 @@ void RubiksCubeGame::keyCallback(int key, int scancode, int action, int mods)
     if (action == GLFW_PRESS)
     {
         std::string newSelection;
-        glm::vec3 rotationDirection;
-        bool setNewSelection = false, startRotation=false;
+        bool setNewSelection = false;
         switch (key)
         {
             case GLFW_KEY_KP_1:
@@ -246,24 +236,20 @@ void RubiksCubeGame::keyCallback(int key, int scancode, int action, int mods)
                 newSelection = getCubeletFromKeyPad(2, 2);
                 break;
             case GLFW_KEY_UP:
-                glm::vec3 cameraRight = glm::cross(world.getCamera().getPointingDirection(), World::Up);
-                rotationDirection = glm::cross(world.getCamera().getPointingDirection(), cameraRight);
-                startRotation=true;
+                if (selectedCubelet != "")
+                    rotate(Direction::Up);
                 break;
             case GLFW_KEY_DOWN:
-                cameraRight = glm::cross(world.getCamera().getPointingDirection(), World::Up);
-                glm::vec3 cameraUp = glm::cross(world.getCamera().getPointingDirection(), cameraRight);
-                rotationDirection = -cameraUp;
-                startRotation=true;
+                if (selectedCubelet != "")
+                    rotate(Direction::Down);
                 break;
             case GLFW_KEY_LEFT:
-                cameraRight = glm::cross(world.getCamera().getPointingDirection(), World::Up);
-                rotationDirection = -cameraRight;
-                startRotation=true;
+                if (selectedCubelet != "")
+                    rotate(Direction::Left);
                 break;
             case GLFW_KEY_RIGHT:
-                rotationDirection = glm::cross(world.getCamera().getPointingDirection(), World::Up);
-                startRotation=true;
+                if (selectedCubelet != "")
+                    rotate(Direction::Right);
                 break;
         }
         if (setNewSelection == true)
@@ -275,15 +261,6 @@ void RubiksCubeGame::keyCallback(int key, int scancode, int action, int mods)
             world.getObject("Rubiks Cube").getChild(newSelection).addChild("highlight", std::move(selectionHighlightObj));
             selectedCubelet = newSelection;
         }
-        if (startRotation == true)
-        {
-            if (selectedCubelet != "")
-            {
-                std::vector<std::unique_ptr<LivingObject>*> cubeletsToRotate;
-                std::cout << selectedCubelet[4] << std::endl;
-                rotate(cubeletsToRotate, rotationDirection);
-            }
-        }
     }
 }
 
@@ -293,25 +270,6 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
     glm::vec3 cameraRight = glm::cross(cameraPointAt, World::Up);
     glm::vec3 cameraUp = glm::cross(cameraRight, cameraPointAt);
     glm::vec3 cubeToCameraDirection = glm::normalize(world.getCamera().getPosition());
-
-    std::vector<glm::vec3> cubeFaceNormals =
-    {
-        { 0, 0, 1 },  // +Z: Face 1
-        { 0, 1, 0 },  // +Y: Face 2
-        { 1, 0, 0 },  // +X: Face 3
-        { 0, 0,-1 },  // -Z: Face 4
-        { 0,-1, 0 },  // -Y: Face 5
-        {-1, 0, 0 }   // -X: Face 6
-    };
-    // reference "up" vector for each face
-    std::map<Face, glm::vec3> localUp = {
-        { Face::Top, glm::vec3(1.0f, 0.0f, 0.0f) },
-        { Face::Right, glm::vec3(0.0f, 0.0f, 1.0f) },
-        { Face::Front, glm::vec3(0.0f, 0.0f, 1.0f) },
-        { Face::Down, glm::vec3(1.0f, 0.0f, 0.0f) },
-        { Face::Left, glm::vec3(0.0f, 0.0f, 1.0f) },
-        { Face::Back, glm::vec3(0.0f, 0.0f, 1.0f) }
-    };
 
     // determine rotation
     glm::vec3 faceNormalWorld = glm::normalize(world.getObject("Rubiks Cube").getRotation() * cubeFaceNormals[visibleFaceIndex-1]);
@@ -327,7 +285,7 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
         glm::dot(referenceUpWorld, projectedCameraUp)
     ));
     //std::cout << "rotation: " << std::to_string(rotationAngle) << std::endl;
-    int rotationSteps = static_cast<int>(round(rotationAngle / 90.0f)) % 4;
+    rotationSteps = static_cast<int>(round(rotationAngle / 90.0f)) % 4;
     if (rotationSteps < 0)
         rotationSteps+=4;
     //std::cout << std::to_string(rotationSteps) << std::endl;
@@ -414,4 +372,22 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
         default:
             return "";
     }
+}
+
+void RubiksCubeGame::rotate(const Direction& rotationDirection)
+{
+    // Debug
+    std::map<Direction, std::string> directionStrings = {
+        { Direction::Up, "Up"},
+        { Direction::Down, "Down"},
+        { Direction::Left, "Left"},
+        { Direction::Right, "Right"}
+    };
+    std::cout << "Visible face: " << visibleFaceIndex << std::endl;
+    std::cout << "Selected Cubelet: " << selectedCubelet << std::endl;
+    std::cout << "Rotation Steps: " << rotationSteps << std::endl;
+    std::cout << directionStrings[rotationDirection] << std::endl;
+
+    std::vector<std::unique_ptr<LivingObject>*> cubeletsToRotate;
+
 }
