@@ -77,7 +77,8 @@ private:
     glm::vec3 visibleFaceNormal;
     int rotationSteps;
     std::vector<LivingObject*> rotatingCubelets;
-    glm::quat rotationEnd;
+    std::map<LivingObject*, glm::quat> rotationStart;
+    std::map<LivingObject*, glm::quat> rotationEnd;
     bool isRotating = false;
     double rotationStartTime;
     constexpr static double ROTATION_DURATION = 0.3;
