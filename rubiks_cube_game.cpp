@@ -56,9 +56,9 @@ void RubiksCubeGame::Initialize(GLFWwindow* window)
     Initialize();
 }
 
-void RubiksCubeGame::rotate(Face facing, Selection selected, Direction direction)
+void RubiksCubeGame::rotate(std::vector<std::unique_ptr<LivingObject>*> cubeletsToRotate, const glm::vec3& rotationDirection)
 {
-
+    
 }
 
 void RubiksCubeGame::Update(const double& deltaTime)
@@ -71,9 +71,8 @@ void RubiksCubeGame::Update(const double& deltaTime)
     glfwGetCursorPos(getWindow(), &currentCursorPosition[0], &currentCursorPosition[1]);
     double cursorDifferenceX = currentCursorPosition[0] - lastCursorPosition[0];
     double cursorDifferenceY = currentCursorPosition[1] - lastCursorPosition[1];
-    if ((cursorDifferenceX > 0.0f || cursorDifferenceY > 0.0f) && lastSelected != "")
+    if ((cursorDifferenceX > 0.0f || cursorDifferenceY > 0.0f) && hoveredCubelet != "")
     {
-        deselectCubelet(lastSelected);
         // code for mouse cube highlighting
     }
     // Cube rotation
@@ -187,7 +186,7 @@ void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const st
 void RubiksCubeGame::deselectCubelet(const std::string& cubelet)
 {
     world.getObject("Rubiks Cube").getChild(cubelet).removeChild("highlight");
-    lastSelected = "";
+    selectedCubelet = "";
 }
 
 void RubiksCubeGame::staticKeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
@@ -206,7 +205,8 @@ void RubiksCubeGame::keyCallback(int key, int scancode, int action, int mods)
     if (action == GLFW_PRESS)
     {
         std::string newSelection;
-        bool setNewSelection = false;
+        glm::vec3 rotationDirection;
+        bool setNewSelection = false, startRotation=false;
         switch (key)
         {
             case GLFW_KEY_KP_1:
@@ -245,15 +245,44 @@ void RubiksCubeGame::keyCallback(int key, int scancode, int action, int mods)
                 setNewSelection = true;
                 newSelection = getCubeletFromKeyPad(2, 2);
                 break;
+            case GLFW_KEY_UP:
+                glm::vec3 cameraRight = glm::cross(world.getCamera().getPointingDirection(), World::Up);
+                rotationDirection = glm::cross(world.getCamera().getPointingDirection(), cameraRight);
+                startRotation=true;
+                break;
+            case GLFW_KEY_DOWN:
+                cameraRight = glm::cross(world.getCamera().getPointingDirection(), World::Up);
+                glm::vec3 cameraUp = glm::cross(world.getCamera().getPointingDirection(), cameraRight);
+                rotationDirection = -cameraUp;
+                startRotation=true;
+                break;
+            case GLFW_KEY_LEFT:
+                cameraRight = glm::cross(world.getCamera().getPointingDirection(), World::Up);
+                rotationDirection = -cameraRight;
+                startRotation=true;
+                break;
+            case GLFW_KEY_RIGHT:
+                rotationDirection = glm::cross(world.getCamera().getPointingDirection(), World::Up);
+                startRotation=true;
+                break;
         }
         if (setNewSelection == true)
         {
-            if (lastSelected != "")
-                deselectCubelet(lastSelected);
+            if (selectedCubelet != "")
+                deselectCubelet(selectedCubelet);
             std::unique_ptr<LivingObject> selectionHighlightObj = std::make_unique<LivingObject>(std::make_unique<Cube>(7/18.0f));
             selectionHighlightObj->getModel().setTexture(yellowHighlightTexture);
             world.getObject("Rubiks Cube").getChild(newSelection).addChild("highlight", std::move(selectionHighlightObj));
-            lastSelected = newSelection;
+            selectedCubelet = newSelection;
+        }
+        if (startRotation == true)
+        {
+            if (selectedCubelet != "")
+            {
+                std::vector<std::unique_ptr<LivingObject>*> cubeletsToRotate;
+                std::cout << selectedCubelet[4] << std::endl;
+                rotate(cubeletsToRotate, rotationDirection);
+            }
         }
     }
 }
@@ -304,7 +333,7 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
     //std::cout << std::to_string(rotationSteps) << std::endl;
 
     int rotatedX=x, rotatedY=y;
-    std::cout << "rotating ("+std::to_string(rotatedX)+","+std::to_string(rotatedY)+") around (1,1)" << std::endl;
+    //std::cout << "rotating ("+std::to_string(rotatedX)+","+std::to_string(rotatedY)+") around (1,1)" << std::endl;
     // rotate around (1,1)
     for (int remainingRotations=rotationSteps; remainingRotations>0; remainingRotations--)
     {
@@ -359,7 +388,7 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
                 break;
         }
     }
-    std::cout << rotatedX << rotatedY << std::endl;
+    //std::cout << rotatedX << rotatedY << std::endl;
 
 
     switch(static_cast<Face>(visibleFaceIndex))

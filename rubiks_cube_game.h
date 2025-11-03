@@ -48,11 +48,12 @@ private:
     void keyCallback(int key, int scancode, int action, int mods);
     virtual void renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc) const;
     World world;
-    void rotate(RubiksCubeGame::Face facing, RubiksCubeGame::Selection selected, RubiksCubeGame::Direction direction);
+    void rotate(std::vector<std::unique_ptr<LivingObject>*> cubeletsToRotate, const glm::vec3& rotationDirection);
     unsigned int shader;
     float rotationFactor = 5.f;
     double lastCursorPosition[2];
-    std::string lastSelected = "";
+    std::string selectedCubelet = "";
+    std::string hoveredCubelet = "";
     std::shared_ptr<Texture> rubiksTexture;
     std::shared_ptr<Texture> highlightTexture;
     std::shared_ptr<Texture> yellowHighlightTexture;
