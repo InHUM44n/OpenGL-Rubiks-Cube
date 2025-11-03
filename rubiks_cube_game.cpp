@@ -274,6 +274,7 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
         { 0,-1, 0 },  // -Y: Face 5
         {-1, 0, 0 }   // -X: Face 6
     };
+    // reference "up" vector for each face
     std::map<Face, glm::vec3> localUp = {
         { Face::Top, glm::vec3(1.0f, 0.0f, 0.0f) },
         { Face::Right, glm::vec3(0.0f, 0.0f, 1.0f) },
@@ -284,20 +285,26 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
     };
 
     // determine rotation
-    glm::vec3 faceNormalWorld = glm::normalize(world.getObject("Rubiks Cube").getRotation() * cubeFaceNormals[visibleFaceIndex]);
+    glm::vec3 faceNormalWorld = glm::normalize(world.getObject("Rubiks Cube").getRotation() * cubeFaceNormals[visibleFaceIndex-1]);
+    //std::cout << "face normal: " << glm::to_string(faceNormalWorld) << std::endl;
     glm::vec3 referenceUpLocal = localUp[static_cast<Face>(visibleFaceIndex)];
     glm::vec3 referenceUpWorld = glm::normalize(world.getObject("Rubiks Cube").getRotation() * referenceUpLocal);
-    glm::vec3 projectedRef = referenceUpWorld - glm::dot(referenceUpWorld, faceNormalWorld) * faceNormalWorld;
-    projectedRef = glm::normalize(projectedRef);
+    //std::cout << "face reference up vector: " << glm::to_string(referenceUpWorld) << std::endl;
     glm::vec3 projectedCameraUp = cameraUp - glm::dot(cameraUp, faceNormalWorld) * faceNormalWorld;
     projectedCameraUp = glm::normalize(projectedCameraUp);
-    float rotationAngle = glm::degrees(atan2(
-        glm::dot(glm::cross(projectedRef, projectedCameraUp), faceNormalWorld),
-        glm::dot(projectedRef, projectedCameraUp)
+    //std::cout << "projected camera up: " << glm::to_string(projectedCameraUp) << std::endl;
+    float rotationAngle = -glm::degrees(atan2(
+        glm::dot(glm::cross(referenceUpWorld, projectedCameraUp), faceNormalWorld),
+        glm::dot(referenceUpWorld, projectedCameraUp)
     ));
+    //std::cout << "rotation: " << std::to_string(rotationAngle) << std::endl;
     int rotationSteps = static_cast<int>(round(rotationAngle / 90.0f)) % 4;
+    if (rotationSteps < 0)
+        rotationSteps+=4;
+    //std::cout << std::to_string(rotationSteps) << std::endl;
 
     int rotatedX=x, rotatedY=y;
+    std::cout << "rotating ("+std::to_string(rotatedX)+","+std::to_string(rotatedY)+") around (1,1)" << std::endl;
     // rotate around (1,1)
     for (int remainingRotations=rotationSteps; remainingRotations>0; remainingRotations--)
     {
@@ -307,14 +314,14 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
                 switch(rotatedY)
                 {
                     case 0:
-                        rotatedX=2;
+                        rotatedY=2;
                         break;
                     case 1:
                         rotatedX=1;
                         rotatedY=2;
                         break;
                     case 2:
-                        rotatedY=0;
+                        rotatedX=2;
                         break;
                 }
                 break;
@@ -326,11 +333,15 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
                         rotatedY=1;
                         break;
                     case 1:
+                        rotatedX=1;
+                        rotatedY=1;
                         break;
                     case 2:
                         rotatedX=2;
                         rotatedY=1;
+                        break;
                 }
+                break;
             case 2:
                 switch(rotatedY)
                 {
@@ -345,8 +356,10 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
                         rotatedY=0;
                         break;
                 }
+                break;
         }
     }
+    std::cout << rotatedX << rotatedY << std::endl;
 
 
     switch(static_cast<Face>(visibleFaceIndex))
