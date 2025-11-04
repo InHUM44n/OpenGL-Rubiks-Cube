@@ -10,33 +10,61 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/ExternalResources/stb
 )
 
-link_directories(
-    ${CMAKE_SOURCE_DIR}/ExternalResources/glew/lib/Release/x64
-    ${CMAKE_SOURCE_DIR}/ExternalResources/glfw/lib-linux  # Linux Builds
-)
+# Platform-specific settings
+if(WIN32)
+    message(STATUS "Configuring for Windows")
+
+    link_directories(
+        ${CMAKE_SOURCE_DIR}/ExternalResources/glew/lib/Release/x64
+        ${CMAKE_SOURCE_DIR}/ExternalResources/glfw/lib-vc2019
+    )
+
+    set(PLATFORM_LIBS
+        opengl32
+        glfw3
+        glew32
+    )
+
+elseif(UNIX)
+    message(STATUS "Configuring for Linux")
+
+    link_directories(
+        ${CMAKE_SOURCE_DIR}/ExternalResources/glfw/lib-linux
+    )
+
+    set(PLATFORM_LIBS
+        GL
+        glfw
+        GLEW
+        m
+        pthread
+    )
+endif()
 
 file(GLOB SRC_FILES "*.cpp")
 
-file(GLOB SHADERS "*.vert" "*.frag")
+# Copy shaders
 add_custom_target(copy_shaders ALL
     COMMAND ${CMAKE_COMMAND} -E copy_directory
     "${CMAKE_SOURCE_DIR}/shaders"
-    "${CMAKE_BINARY_DIR}/shaders"
+    "$<TARGET_FILE_DIR:OGLRubiksCube>/shaders"
 )
 
-file(GLOB TEXTURES "*.jpg" "*.png")
+# Copy textures
 add_custom_target(copy_textures ALL
     COMMAND ${CMAKE_COMMAND} -E copy_directory
     "${CMAKE_SOURCE_DIR}/textures"
-    "${CMAKE_BINARY_DIR}/textures"
+    "$<TARGET_FILE_DIR:OGLRubiksCube>/textures"
 )
 
 add_executable(OGLRubiksCube ${SRC_FILES})
 
-target_link_libraries(OGLRubiksCube
-    GL
-    glfw
-    GLEW
-    m
-    pthread
-)
+target_link_libraries(OGLRubiksCube ${PLATFORM_LIBS})
+
+# Copy glfw3 dll
+if(WIN32)
+    add_custom_command(TARGET OGLRubiksCube POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_SOURCE_DIR}/ExternalResources/glew/bin/Release/x64/glew32.dll"
+        "$<TARGET_FILE_DIR:OGLRubiksCube>")
+endif()
