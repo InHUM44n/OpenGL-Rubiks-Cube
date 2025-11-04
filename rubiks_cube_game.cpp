@@ -127,23 +127,24 @@ void RubiksCubeGame::Update(const double& deltaTime)
         double timeSpentOnAnimation = currentTime - rotationStartTime;
         if (timeSpentOnAnimation < ROTATION_DURATION)
         {
+            // interpolate cubelet rotation
             for (LivingObject*& cubelet : rotatingCubelets)
             {
                 cubelet->setRotation(glm::normalize(glm::lerp(rotationStart[cubelet], rotationEnd[cubelet], static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION))));
                 glm::vec3 position;
-                if (positionStart[cubelet].x == positionEnd[cubelet].x)
+                if (rotationAxis == 'x')
                 {
                     glm::vec2 start2D = glm::vec2(positionStart[cubelet].y, positionStart[cubelet].z);
                     glm::vec2 end2D = glm::vec2(positionEnd[cubelet].y, positionEnd[cubelet].z);
-                    glm::vec2 lerp2D = nLerp(start2D, end2D, static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION));
+                    glm::vec2 lerp2D = glm::normalize(glm::mix(start2D, end2D, static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION)));
                     lerp2D = distanceFromAxis[cubelet] * lerp2D;
                     position = glm::vec3(positionStart[cubelet].x, lerp2D.x, lerp2D.y);
                 }
-                else if (positionStart[cubelet].y == positionEnd[cubelet].y)
+                else if (rotationAxis == 'y')
                 {
                     glm::vec2 start2D = glm::vec2(positionStart[cubelet].x, positionStart[cubelet].z);
                     glm::vec2 end2D = glm::vec2(positionEnd[cubelet].x, positionEnd[cubelet].z);
-                    glm::vec2 lerp2D = nLerp(start2D, end2D, static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION));
+                    glm::vec2 lerp2D = glm::normalize(glm::mix(start2D, end2D, static_cast<float>(timeSpentOnAnimation / ROTATION_DURATION)));
                     lerp2D = distanceFromAxis[cubelet] * lerp2D;
                     position = glm::vec3(lerp2D.x, positionStart[cubelet].y, lerp2D.y);
                 }
@@ -151,7 +152,7 @@ void RubiksCubeGame::Update(const double& deltaTime)
                 {
                     glm::vec2 start2D = glm::vec2(positionStart[cubelet].x, positionStart[cubelet].y);
                     glm::vec2 end2D = glm::vec2(positionEnd[cubelet].x, positionEnd[cubelet].y);
-                    glm::vec2 lerp2D = nLerp(start2D, end2D, static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION));
+                    glm::vec2 lerp2D = glm::normalize(glm::mix(start2D, end2D, static_cast<float>(timeSpentOnAnimation / ROTATION_DURATION)));
                     lerp2D = distanceFromAxis[cubelet] * lerp2D;
                     position = glm::vec3(lerp2D.x, lerp2D.y, positionStart[cubelet].z);
                 }
@@ -450,6 +451,7 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
     if (rotateAround.x > .9f || rotateAround.x < -.9f)
     {
         // rotate around X-Axis
+        rotationAxis = 'x';
         for (int i=0; i<3; i++)
             for (int j=0;j<3;j++)
             {
@@ -466,6 +468,7 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
     else if (rotateAround.y > 0.9f || rotateAround.y < -.9f)
     {
         // rotate around Y-Axis
+        rotationAxis = 'y';
         for (int i=0; i<3; i++)
             for (int j=0;j<3;j++)
             {
@@ -482,6 +485,7 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
     else
     {
         //rotate around Z-Axis
+        rotationAxis = 'z';
         for (int i=0; i<3; i++)
             for (int j=0;j<3;j++)
             {
@@ -501,11 +505,6 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
     isRotating = true;
     rotationStartTime = glfwGetTime();
     rotatingCubelets = cubeletsToRotate;
-}
-
-glm::vec2 RubiksCubeGame::nLerp(const glm::vec2& startPosition, const glm::vec2& endPosition, const float& progress)
-{
-    return glm::normalize(glm::mix(startPosition, endPosition, progress));
 }
 
 void RubiksCubeGame::refreshCubelets()
