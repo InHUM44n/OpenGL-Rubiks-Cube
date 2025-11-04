@@ -58,6 +58,7 @@ public:
     virtual void Render(const float& aspectRatio) override;
     World& getWorld() {return world;}
     void deselectCubelet(const std::string& cubelet);
+    void selectCubelet(const std::string& cubelet);
     std::string getCubeletFromKeyPad(const int& x, const int& y);
 private:
     static void staticKeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
@@ -71,6 +72,7 @@ private:
     float rotationFactor = 5.f;
     double lastCursorPosition[2];
     std::string selectedCubelet = "";
+    std::string rememberSelectedCubelet = "";
     std::string hoveredCubelet = "";
     std::shared_ptr<Texture> rubiksTexture;
     std::shared_ptr<Texture> highlightTexture;

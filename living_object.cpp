@@ -54,7 +54,8 @@ void LivingObject::removeChild(const std::string& name)
 
 std::unique_ptr<LivingObject> LivingObject::moveChild(const std::string& childName)
 {
-    return std::move(children.at(childName));
+    auto node = children.extract(childName);
+    return std::move(node.mapped());
 }
 
 glm::vec3 LivingObject::getRotationEuler()

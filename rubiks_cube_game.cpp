@@ -129,7 +129,7 @@ void RubiksCubeGame::Update(const double& deltaTime)
         {
             for (LivingObject*& cubelet : rotatingCubelets)
             {
-                cubelet->setRotation(glm::lerp(rotationStart[cubelet], rotationEnd[cubelet], static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION)));
+                cubelet->setRotation(glm::normalize(glm::lerp(rotationStart[cubelet], rotationEnd[cubelet], static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION))));
                 glm::vec3 position;
                 if (positionStart[cubelet].x == positionEnd[cubelet].x)
                 {
@@ -137,7 +137,7 @@ void RubiksCubeGame::Update(const double& deltaTime)
                     glm::vec2 end2D = glm::vec2(positionEnd[cubelet].y, positionEnd[cubelet].z);
                     glm::vec2 lerp2D = nLerp(start2D, end2D, static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION));
                     lerp2D = distanceFromAxis[cubelet] * lerp2D;
-                    position = glm::vec3(positionStart[cubelet].x, distanceFromAxis[cubelet] * lerp2D);
+                    position = glm::vec3(positionStart[cubelet].x, lerp2D.x, lerp2D.y);
                 }
                 else if (positionStart[cubelet].y == positionEnd[cubelet].y)
                 {
@@ -155,7 +155,6 @@ void RubiksCubeGame::Update(const double& deltaTime)
                     lerp2D = distanceFromAxis[cubelet] * lerp2D;
                     position = glm::vec3(lerp2D.x, lerp2D.y, positionStart[cubelet].z);
                 }
-                float distance = distanceFromAxis[cubelet];
                 cubelet->setPosition(position);
             }
         }
@@ -173,6 +172,8 @@ void RubiksCubeGame::Update(const double& deltaTime)
             positionStart.clear();
             positionEnd.clear();
             distanceFromAxis.clear();
+            refreshCubelets();
+            selectCubelet(rememberSelectedCubelet);
         } 
     }
 
@@ -312,10 +313,7 @@ void RubiksCubeGame::keyCallback(int key, int scancode, int action, int mods)
         {
             if (selectedCubelet != "")
                 deselectCubelet(selectedCubelet);
-            std::unique_ptr<LivingObject> selectionHighlightObj = std::make_unique<LivingObject>(std::make_unique<Cube>(7/18.0f));
-            selectionHighlightObj->getModel().setTexture(yellowHighlightTexture);
-            world.getObject("Rubiks Cube").getChild(newSelection).addChild("highlight", std::move(selectionHighlightObj));
-            selectedCubelet = newSelection;
+            selectCubelet(newSelection);
         }
     }
 }
@@ -433,6 +431,7 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
 void RubiksCubeGame::rotate(const Direction& rotationDirection)
 {
     // Debug
+    rememberSelectedCubelet = selectedCubelet;
     std::cout << "Visible face: " << visibleFaceIndex << std::endl;
     std::cout << "Selected Cubelet: " << selectedCubelet << std::endl;
     std::cout << "Rotation Steps: " << rotationSteps << std::endl;
@@ -454,7 +453,7 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
             for (int j=0;j<3;j++)
             {
                 LivingObject* currentCube = &world.getObject("Rubiks Cube").getChild(std::string("cube")+selectedCubelet[4]+std::to_string(i)+std::to_string(j));
-                cubeletsToRefresh.push_back(std::string("cube")+std::to_string(i)+selectedCubelet[5]+std::to_string(j));
+                cubeletsToRefresh.push_back(std::string("cube") + selectedCubelet[4] + std::to_string(i) + std::to_string(j));
                 cubeletsToRotate.push_back(currentCube);
                 rotationStart[currentCube] = currentCube->getRotation();
                 rotationEnd[currentCube] = rotationStart[currentCube] * glm::angleAxis(glm::radians(-90.0f), rotateAround);
@@ -486,7 +485,7 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
             for (int j=0;j<3;j++)
             {
                 LivingObject* currentCube = &world.getObject("Rubiks Cube").getChild(std::string("cube")+std::to_string(i)+std::to_string(j)+selectedCubelet[6]);
-                cubeletsToRefresh.push_back(std::string("cube")+std::to_string(i)+selectedCubelet[5]+std::to_string(j));
+                cubeletsToRefresh.push_back(std::string("cube") + std::to_string(i) + std::to_string(j) + selectedCubelet[6]);
                 cubeletsToRotate.push_back(currentCube);
                 rotationStart[currentCube] = currentCube->getRotation();
                 rotationEnd[currentCube] = rotationStart[currentCube] * glm::angleAxis(glm::radians(-90.0f), rotateAround);
@@ -496,7 +495,8 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
             }
     }
     
-    
+    //this might go wrong
+    deselectCubelet(selectedCubelet);
     isRotating = true;
     rotationStartTime = glfwGetTime();
     rotatingCubelets = cubeletsToRotate;
@@ -509,7 +509,6 @@ glm::vec2 RubiksCubeGame::nLerp(const glm::vec2& startPosition, const glm::vec2&
 
 void RubiksCubeGame::refreshCubelets()
 {
-    // TODO: find a better solution
     LivingObject* rubiksCube = &world.getObject("Rubiks Cube");
     std::unique_ptr<LivingObject> temporaryContainer = std::make_unique<LivingObject>(std::make_unique<Empty>());
     for (std::string& cubeletName : cubeletsToRefresh)
@@ -521,9 +520,24 @@ void RubiksCubeGame::refreshCubelets()
         z = newCubelet->getPosition().z > 0.1f ? 2 : (newCubelet->getPosition().z > -0.1f) ? 1 : 0;
         std::string newCubeletName = std::string("cube")+std::to_string(x)+std::to_string(y)+std::to_string(z);
         temporaryContainer->addChild(newCubeletName, std::move(newCubelet));
+        std::cout << "cubelet " << cubeletName << " moved to "<< std::to_string(x) << std::to_string(y) << std::to_string(z) << " because " << glm::to_string(temporaryContainer->getChild(newCubeletName).getPosition()) << std::endl;
     }
+    std::vector<std::string> newChildNames;
     for (auto& child : temporaryContainer->getChildren())
     {
-        rubiksCube->addChild(child.first, temporaryContainer->moveChild(child.first));
+        newChildNames.push_back(child.first);
     }
+    for (auto& name : newChildNames)
+    {
+        std::unique_ptr<LivingObject> extractedContainerCubelet = temporaryContainer->moveChild(name);
+        rubiksCube->addChild(name, std::move(extractedContainerCubelet));
+    }
+}
+
+void RubiksCubeGame::selectCubelet(const std::string& newSelection)
+{
+    std::unique_ptr<LivingObject> selectionHighlightObj = std::make_unique<LivingObject>(std::make_unique<Cube>(7 / 18.0f));
+    selectionHighlightObj->getModel().setTexture(yellowHighlightTexture);
+    world.getObject("Rubiks Cube").getChild(newSelection).addChild("highlight", std::move(selectionHighlightObj));
+    selectedCubelet = newSelection;
 }
