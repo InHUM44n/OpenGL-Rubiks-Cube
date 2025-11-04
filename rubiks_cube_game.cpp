@@ -465,7 +465,7 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
                 cubeletsToRefresh.push_back(std::string("cube") + selectedCubelet[4] + std::to_string(i) + std::to_string(j));
                 cubeletsToRotate.push_back(currentCube);
                 rotationStart[currentCube] = currentCube->getRotation();
-                rotationEnd[currentCube] = rotationStart[currentCube] * glm::angleAxis(glm::radians(-90.0f), rotateAround);
+                rotationEnd[currentCube] = glm::angleAxis(glm::radians(-90.0f), rotateAround) * rotationStart[currentCube];
                 positionStart[currentCube] = currentCube->getPosition();
                 positionEnd[currentCube] = glm::angleAxis(glm::radians(-90.0f), rotateAround) * positionStart[currentCube];
                 distanceFromAxis[currentCube] = glm::distance(glm::vec3(currentCube->getPosition().x, 0.0f, 0.0f), currentCube->getPosition());
@@ -482,7 +482,7 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
                 cubeletsToRefresh.push_back(std::string("cube")+std::to_string(i)+selectedCubelet[5]+std::to_string(j));
                 cubeletsToRotate.push_back(currentCube);
                 rotationStart[currentCube] = currentCube->getRotation();
-                rotationEnd[currentCube] = rotationStart[currentCube] * glm::angleAxis(glm::radians(-90.0f), rotateAround);
+                rotationEnd[currentCube] = glm::angleAxis(glm::radians(-90.0f), rotateAround) * rotationStart[currentCube];
                 positionStart[currentCube] = currentCube->getPosition();
                 positionEnd[currentCube] = glm::angleAxis(glm::radians(-90.0f), rotateAround) * positionStart[currentCube];
                 distanceFromAxis[currentCube] = glm::distance(glm::vec3(0.0f, currentCube->getPosition().y, 0.0f), currentCube->getPosition());
@@ -499,7 +499,7 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
                 cubeletsToRefresh.push_back(std::string("cube") + std::to_string(i) + std::to_string(j) + selectedCubelet[6]);
                 cubeletsToRotate.push_back(currentCube);
                 rotationStart[currentCube] = currentCube->getRotation();
-                rotationEnd[currentCube] = rotationStart[currentCube] * glm::angleAxis(glm::radians(-90.0f), rotateAround);
+                rotationEnd[currentCube] = glm::angleAxis(glm::radians(-90.0f), rotateAround) * rotationStart[currentCube];
                 positionStart[currentCube] = currentCube->getPosition();
                 positionEnd[currentCube] = glm::angleAxis(glm::radians(-90.0f), rotateAround) * positionStart[currentCube];
                 distanceFromAxis[currentCube] = glm::distance(glm::vec3(0.0f, 0.0f, currentCube->getPosition().z), currentCube->getPosition());
@@ -526,7 +526,7 @@ void RubiksCubeGame::refreshCubelets()
         z = newCubelet->getPosition().z > 0.1f ? 2 : (newCubelet->getPosition().z > -0.1f) ? 1 : 0;
         std::string newCubeletName = std::string("cube")+std::to_string(x)+std::to_string(y)+std::to_string(z);
         temporaryContainer->addChild(newCubeletName, std::move(newCubelet));
-        std::cout << "cubelet " << cubeletName << " moved to "<< newCubeletName << " because it moved to " << glm::to_string(temporaryContainer->getChild(newCubeletName).getPosition()) << std::endl;
+        //std::cout << "cubelet " << cubeletName << " moved to "<< newCubeletName << " because it moved to " << glm::to_string(temporaryContainer->getChild(newCubeletName).getPosition()) << std::endl;
     }
     std::vector<std::string> newChildNames;
     for (auto& child : temporaryContainer->getChildren())

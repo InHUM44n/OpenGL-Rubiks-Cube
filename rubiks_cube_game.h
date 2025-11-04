@@ -89,5 +89,5 @@ private:
     bool isRotating = false;
     double rotationStartTime;
     std::vector<std::string> cubeletsToRefresh;
-    constexpr static double ROTATION_DURATION = 3.0;
+    constexpr static double ROTATION_DURATION = .2;
 };
