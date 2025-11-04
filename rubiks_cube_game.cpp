@@ -173,6 +173,7 @@ void RubiksCubeGame::Update(const double& deltaTime)
             positionEnd.clear();
             distanceFromAxis.clear();
             refreshCubelets();
+            cubeletsToRefresh.clear();
             selectCubelet(rememberSelectedCubelet);
         } 
     }
@@ -520,7 +521,7 @@ void RubiksCubeGame::refreshCubelets()
         z = newCubelet->getPosition().z > 0.1f ? 2 : (newCubelet->getPosition().z > -0.1f) ? 1 : 0;
         std::string newCubeletName = std::string("cube")+std::to_string(x)+std::to_string(y)+std::to_string(z);
         temporaryContainer->addChild(newCubeletName, std::move(newCubelet));
-        std::cout << "cubelet " << cubeletName << " moved to "<< std::to_string(x) << std::to_string(y) << std::to_string(z) << " because " << glm::to_string(temporaryContainer->getChild(newCubeletName).getPosition()) << std::endl;
+        std::cout << "cubelet " << cubeletName << " moved to "<< newCubeletName << " because it moved to " << glm::to_string(temporaryContainer->getChild(newCubeletName).getPosition()) << std::endl;
     }
     std::vector<std::string> newChildNames;
     for (auto& child : temporaryContainer->getChildren())
