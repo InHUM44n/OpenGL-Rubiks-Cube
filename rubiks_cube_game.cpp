@@ -132,30 +132,36 @@ void RubiksCubeGame::Update(const double& deltaTime)
             {
                 cubelet->setRotation(glm::normalize(glm::lerp(rotationStart[cubelet], rotationEnd[cubelet], static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION))));
                 glm::vec3 position;
-                if (rotationAxis == 'x')
+                if (glm::distance(positionStart[cubelet], positionEnd[cubelet]) > 0.01f)
                 {
-                    glm::vec2 start2D = glm::vec2(positionStart[cubelet].y, positionStart[cubelet].z);
-                    glm::vec2 end2D = glm::vec2(positionEnd[cubelet].y, positionEnd[cubelet].z);
-                    glm::vec2 lerp2D = glm::normalize(glm::mix(start2D, end2D, static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION)));
-                    lerp2D = distanceFromAxis[cubelet] * lerp2D;
-                    position = glm::vec3(positionStart[cubelet].x, lerp2D.x, lerp2D.y);
-                }
-                else if (rotationAxis == 'y')
-                {
-                    glm::vec2 start2D = glm::vec2(positionStart[cubelet].x, positionStart[cubelet].z);
-                    glm::vec2 end2D = glm::vec2(positionEnd[cubelet].x, positionEnd[cubelet].z);
-                    glm::vec2 lerp2D = glm::normalize(glm::mix(start2D, end2D, static_cast<float>(timeSpentOnAnimation / ROTATION_DURATION)));
-                    lerp2D = distanceFromAxis[cubelet] * lerp2D;
-                    position = glm::vec3(lerp2D.x, positionStart[cubelet].y, lerp2D.y);
+                    if (rotationAxis == 'x')
+                    {
+                        glm::vec2 start2D = glm::vec2(positionStart[cubelet].y, positionStart[cubelet].z);
+                        glm::vec2 end2D = glm::vec2(positionEnd[cubelet].y, positionEnd[cubelet].z);
+                        glm::vec2 lerp2D = glm::normalize(glm::mix(start2D, end2D, static_cast<float>(timeSpentOnAnimation / ROTATION_DURATION)));
+                        lerp2D = distanceFromAxis[cubelet] * lerp2D;
+                        position = glm::vec3(positionStart[cubelet].x, lerp2D.x, lerp2D.y);
+                    }
+                    else if (rotationAxis == 'y')
+                    {
+                        glm::vec2 start2D = glm::vec2(positionStart[cubelet].x, positionStart[cubelet].z);
+                        glm::vec2 end2D = glm::vec2(positionEnd[cubelet].x, positionEnd[cubelet].z);
+                        glm::vec2 lerp2D = glm::normalize(glm::mix(start2D, end2D, static_cast<float>(timeSpentOnAnimation / ROTATION_DURATION)));
+                        lerp2D = distanceFromAxis[cubelet] * lerp2D;
+                        position = glm::vec3(lerp2D.x, positionStart[cubelet].y, lerp2D.y);
+                    }
+                    else
+                    {
+                        glm::vec2 start2D = glm::vec2(positionStart[cubelet].x, positionStart[cubelet].y);
+                        glm::vec2 end2D = glm::vec2(positionEnd[cubelet].x, positionEnd[cubelet].y);
+                        glm::vec2 lerp2D = glm::normalize(glm::mix(start2D, end2D, static_cast<float>(timeSpentOnAnimation / ROTATION_DURATION)));
+                        lerp2D = distanceFromAxis[cubelet] * lerp2D;
+                        position = glm::vec3(lerp2D.x, lerp2D.y, positionStart[cubelet].z);
+                    }
                 }
                 else
-                {
-                    glm::vec2 start2D = glm::vec2(positionStart[cubelet].x, positionStart[cubelet].y);
-                    glm::vec2 end2D = glm::vec2(positionEnd[cubelet].x, positionEnd[cubelet].y);
-                    glm::vec2 lerp2D = glm::normalize(glm::mix(start2D, end2D, static_cast<float>(timeSpentOnAnimation / ROTATION_DURATION)));
-                    lerp2D = distanceFromAxis[cubelet] * lerp2D;
-                    position = glm::vec3(lerp2D.x, lerp2D.y, positionStart[cubelet].z);
-                }
+                    position = positionEnd[cubelet];
+                
                 cubelet->setPosition(position);
             }
         }
