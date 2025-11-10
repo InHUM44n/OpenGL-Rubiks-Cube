@@ -204,20 +204,34 @@ void RubiksCubeGame::Render(const float& aspectRatio)
     glm::mat4 viewProjection = projection * view;
 
     glUseProgram(shader);
+    GLuint modelLoc = glGetUniformLocation(shader, "uModel");
+    GLuint normalMatrixLoc = glGetUniformLocation(shader, "uNormalMatrix");
+    GLuint lightPosLoc = glGetUniformLocation(shader, "uLightPos");
+    GLuint viewPosLoc = glGetUniformLocation(shader, "uViewPos");
+    GLuint lightColorLoc = glGetUniformLocation(shader, "uLightColor");
+    GLuint objectColorLoc = glGetUniformLocation(shader, "uObjectColor");
     GLuint mvpLoc = glGetUniformLocation(shader, "uMVP");
+    
+    glm::vec3 lightPos = glm::vec3(3.0f, -1.0f, 2.0f);
+    glm::vec3 lightColor = glm::vec3(1.0f, 0.9f, 0.8f);
+    glm::vec3 viewPos = camera->getPosition();
+    
+    glUniform3fv(lightPosLoc, 1, glm::value_ptr(lightPos));
+    glUniform3fv(lightColorLoc, 1, glm::value_ptr(lightColor));
+    glUniform3fv(viewPosLoc, 1, glm::value_ptr(viewPos));
 
     for (auto& pair : getWorld().getObjects())
     {
-        renderObjectsRecursively(aspectRatio, pair.second, viewProjection, mvpLoc);
+        renderObjectsRecursively(aspectRatio, pair.second, viewProjection, mvpLoc, modelLoc, normalMatrixLoc);
     }
     GLenum error = glGetError();
     if (error != GL_NO_ERROR)
         std::cout << "OpenGL Error: " << error << std::endl;
 }
 
-void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc) const
+void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc, const GLuint& modelLoc, const GLuint& normalMatrixLoc) const
 {
-    GLsizei vertCount = static_cast<GLsizei>(object->getModel().getVerts().size() / 5);
+    GLsizei vertCount = static_cast<GLsizei>(object->getModel().getVerts().size() / 8);
 
     // don't bother drawing empties
     if (vertCount > 0)
@@ -227,6 +241,10 @@ void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const st
         glm::mat4 modelViewProjection = viewProjection * model;
 
         glUniformMatrix4fv(mvpLoc, 1, GL_FALSE, glm::value_ptr(modelViewProjection));
+        
+        glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+        glm::mat4 normalMatrix = glm::transpose(glm::inverse(model));
+        glUniformMatrix4fv(normalMatrixLoc, 1, GL_FALSE, glm::value_ptr(normalMatrix));
 
         object->getModel().bind();
         glDrawArrays(GL_TRIANGLES, 0, vertCount);
@@ -235,7 +253,7 @@ void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const st
 
     for (auto& childPair : object->getChildren())
     {
-        renderObjectsRecursively(aspectRatio, childPair.second, viewProjection, mvpLoc);
+        renderObjectsRecursively(aspectRatio, childPair.second, viewProjection, mvpLoc, modelLoc, normalMatrixLoc);
     }
 }
 

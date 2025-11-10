@@ -63,7 +63,7 @@ public:
 private:
     static void staticKeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
     void keyCallback(int key, int scancode, int action, int mods);
-    virtual void renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc) const;
+    virtual void renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc, const GLuint& modelLoc, const GLuint& normalMatrixLoc) const;
     void refreshCubelets();
     World world;
     void rotate(const Direction& rotationDirection);

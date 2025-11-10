@@ -7,77 +7,86 @@ RubiksCubePart::RubiksCubePart(const float& size)
     float currentTexelOffset = -0.125f;
 
     // helper function
-    auto pushVertex = [&](const glm::vec3& position, const glm::vec2& uv)
+    auto pushVertex = [&](const glm::vec3& position, const glm::vec2& uv, const glm::vec3& vertexNormal)
     {
         triangleCoordinates.push_back(position.x);
         triangleCoordinates.push_back(position.y);
         triangleCoordinates.push_back(position.z);
         triangleCoordinates.push_back(uv.x);
         triangleCoordinates.push_back(uv.y);
+        triangleCoordinates.push_back(vertexNormal.x);
+        triangleCoordinates.push_back(vertexNormal.y);
+        triangleCoordinates.push_back(vertexNormal.z);
     };
     // Up (Z+)
-    pushVertex(glm::vec3(size, size, size), glm::vec2(currentTexelOffset, 0.0f));
-    pushVertex(glm::vec3(-size, size, size), glm::vec2(currentTexelOffset, texelSize));
-    pushVertex(glm::vec3(size, -size, size), glm::vec2(currentTexelOffset + texelSize, 0.0f));
+    glm::vec3 surface1Normal = glm::vec3(.0f, .0f, 1.0f);
+    pushVertex(glm::vec3(size, size, size), glm::vec2(currentTexelOffset, 0.0f), surface1Normal);
+    pushVertex(glm::vec3(-size, size, size), glm::vec2(currentTexelOffset, texelSize), surface1Normal);
+    pushVertex(glm::vec3(size, -size, size), glm::vec2(currentTexelOffset + texelSize, 0.0f), surface1Normal);
 
-    pushVertex(glm::vec3(-size, -size, size), glm::vec2(currentTexelOffset + texelSize, texelSize));
-    pushVertex(glm::vec3(-size, size, size), glm::vec2(currentTexelOffset, texelSize));
-    pushVertex(glm::vec3(size, -size, size), glm::vec2(currentTexelOffset + texelSize, 0.0f));
+    pushVertex(glm::vec3(-size, -size, size), glm::vec2(currentTexelOffset + texelSize, texelSize), surface1Normal);
+    pushVertex(glm::vec3(-size, size, size), glm::vec2(currentTexelOffset, texelSize), surface1Normal);
+    pushVertex(glm::vec3(size, -size, size), glm::vec2(currentTexelOffset + texelSize, 0.0f), surface1Normal);
 
     currentTexelOffset += texelSize;
 
     // Right (Y+)
-    pushVertex(glm::vec3(size, size, size), glm::vec2(currentTexelOffset, 0.0f));
-    pushVertex(glm::vec3(-size, size, size), glm::vec2(currentTexelOffset, texelSize));
-    pushVertex(glm::vec3(size, size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f));
+    glm::vec3 surface2Normal = glm::vec3(.0f, 1.0f, .0f);
+    pushVertex(glm::vec3(size, size, size), glm::vec2(currentTexelOffset, 0.0f), surface2Normal);
+    pushVertex(glm::vec3(-size, size, size), glm::vec2(currentTexelOffset, texelSize), surface2Normal);
+    pushVertex(glm::vec3(size, size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f), surface2Normal);
     
-    pushVertex(glm::vec3(-size, size, -size), glm::vec2(currentTexelOffset + texelSize, texelSize));
-    pushVertex(glm::vec3(-size, size, size), glm::vec2(currentTexelOffset, texelSize));
-    pushVertex(glm::vec3(size, size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f));
+    pushVertex(glm::vec3(-size, size, -size), glm::vec2(currentTexelOffset + texelSize, texelSize), surface2Normal);
+    pushVertex(glm::vec3(-size, size, size), glm::vec2(currentTexelOffset, texelSize), surface2Normal);
+    pushVertex(glm::vec3(size, size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f), surface2Normal);
 
     currentTexelOffset += texelSize;
 
     // Front (X+)
-    pushVertex(glm::vec3(size, size, size), glm::vec2(currentTexelOffset, 0.0f));
-    pushVertex(glm::vec3(size, -size, size), glm::vec2(currentTexelOffset, texelSize));
-    pushVertex(glm::vec3(size, size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f));
+    glm::vec3 surface3Normal = glm::vec3(1.0f, .0f, .0f);
+    pushVertex(glm::vec3(size, size, size), glm::vec2(currentTexelOffset, 0.0f), surface3Normal);
+    pushVertex(glm::vec3(size, -size, size), glm::vec2(currentTexelOffset, texelSize), surface3Normal);
+    pushVertex(glm::vec3(size, size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f), surface3Normal);
     
-    pushVertex(glm::vec3(size, -size, -size), glm::vec2(currentTexelOffset + texelSize, texelSize));
-    pushVertex(glm::vec3(size, -size, size), glm::vec2(currentTexelOffset, texelSize));
-    pushVertex(glm::vec3(size, size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f));
+    pushVertex(glm::vec3(size, -size, -size), glm::vec2(currentTexelOffset + texelSize, texelSize), surface3Normal);
+    pushVertex(glm::vec3(size, -size, size), glm::vec2(currentTexelOffset, texelSize), surface3Normal);
+    pushVertex(glm::vec3(size, size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f), surface3Normal);
 
     currentTexelOffset += texelSize;
 
     // Down (Z-)
-    pushVertex(glm::vec3(size, size, -size), glm::vec2(currentTexelOffset, 0.0f));
-    pushVertex(glm::vec3(-size, size, -size), glm::vec2(currentTexelOffset, texelSize));
-    pushVertex(glm::vec3(size, -size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f));
+    glm::vec3 surface4Normal = glm::vec3(.0f, .0f, -1.0f);
+    pushVertex(glm::vec3(size, size, -size), glm::vec2(currentTexelOffset, 0.0f), surface4Normal);
+    pushVertex(glm::vec3(-size, size, -size), glm::vec2(currentTexelOffset, texelSize), surface4Normal);
+    pushVertex(glm::vec3(size, -size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f), surface4Normal);
 
-    pushVertex(glm::vec3(-size, -size, -size), glm::vec2(currentTexelOffset + texelSize, texelSize));
-    pushVertex(glm::vec3(-size, size, -size), glm::vec2(currentTexelOffset, texelSize));
-    pushVertex(glm::vec3(size, -size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f));
+    pushVertex(glm::vec3(-size, -size, -size), glm::vec2(currentTexelOffset + texelSize, texelSize), surface4Normal);
+    pushVertex(glm::vec3(-size, size, -size), glm::vec2(currentTexelOffset, texelSize), surface4Normal);
+    pushVertex(glm::vec3(size, -size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f), surface4Normal);
 
     currentTexelOffset += texelSize;
 
     // Left (Y-)
-    pushVertex(glm::vec3(size, -size, size), glm::vec2(currentTexelOffset, 0.0f));
-    pushVertex(glm::vec3(-size, -size, size), glm::vec2(currentTexelOffset, texelSize));
-    pushVertex(glm::vec3(size, -size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f));
+    glm::vec3 surface5Normal = glm::vec3(.0f, -1.0f, .0f);
+    pushVertex(glm::vec3(size, -size, size), glm::vec2(currentTexelOffset, 0.0f), surface5Normal);
+    pushVertex(glm::vec3(-size, -size, size), glm::vec2(currentTexelOffset, texelSize), surface5Normal);
+    pushVertex(glm::vec3(size, -size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f), surface5Normal);
 
-    pushVertex(glm::vec3(-size, -size, -size), glm::vec2(currentTexelOffset + texelSize, texelSize));
-    pushVertex(glm::vec3(-size, -size, size), glm::vec2(currentTexelOffset, texelSize));
-    pushVertex(glm::vec3(size, -size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f));
+    pushVertex(glm::vec3(-size, -size, -size), glm::vec2(currentTexelOffset + texelSize, texelSize), surface5Normal);
+    pushVertex(glm::vec3(-size, -size, size), glm::vec2(currentTexelOffset, texelSize), surface5Normal);
+    pushVertex(glm::vec3(size, -size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f), surface5Normal);
 
     currentTexelOffset += texelSize;
 
     // Back (X-)
-    pushVertex(glm::vec3(-size, size, size), glm::vec2(currentTexelOffset, 0.0f));
-    pushVertex(glm::vec3(-size, -size, size), glm::vec2(currentTexelOffset, texelSize));
-    pushVertex(glm::vec3(-size, size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f));
+    glm::vec3 surface6Normal = glm::vec3(-1.0f, .0f, .0f);
+    pushVertex(glm::vec3(-size, size, size), glm::vec2(currentTexelOffset, 0.0f), surface6Normal);
+    pushVertex(glm::vec3(-size, -size, size), glm::vec2(currentTexelOffset, texelSize), surface6Normal);
+    pushVertex(glm::vec3(-size, size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f), surface6Normal);
 
-    pushVertex(glm::vec3(-size, -size, -size), glm::vec2(currentTexelOffset + texelSize, texelSize));
-    pushVertex(glm::vec3(-size, -size, size), glm::vec2(currentTexelOffset, texelSize));
-    pushVertex(glm::vec3(-size, size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f));
+    pushVertex(glm::vec3(-size, -size, -size), glm::vec2(currentTexelOffset + texelSize, texelSize), surface6Normal);
+    pushVertex(glm::vec3(-size, -size, size), glm::vec2(currentTexelOffset, texelSize), surface6Normal);
+    pushVertex(glm::vec3(-size, size, -size), glm::vec2(currentTexelOffset + texelSize, 0.0f), surface6Normal);
     
     setup(triangleCoordinates);
 }
