@@ -10,7 +10,6 @@ uniform sampler2D uTex;
 uniform vec3 uLightPos;
 uniform vec3 uViewPos;
 uniform vec3 uLightColor;
-uniform vec3 uObjectColor;
 
 void main()
 {
@@ -22,12 +21,11 @@ void main()
 
     // View direction
     vec3 viewDir = normalize(uViewPos - vFragPos);
-
-    // Halfway vector (Blinn-Phong)
+    
     vec3 halfwayDir = normalize(lightDir + viewDir);
 
     // Ambient term
-    float ambientStrength = 0.1;
+    float ambientStrength = 0.3;
     vec3 ambient = ambientStrength * uLightColor;
 
     // Diffuse term
@@ -41,10 +39,10 @@ void main()
     vec3 specular = specularStrength * spec * uLightColor;
 
     // Combine results
-    vec3 lighting = (ambient + diffuse + specular) * uObjectColor;
+    vec3 lighting = (ambient + diffuse + specular);
 
     // Apply texture
-    vec3 texColor = texture(uTex, vUV).rgb;
-
-    FragColor = vec4(texColor * lighting, 1.0);
+    vec4 tex = texture(uTex, vUV);
+    
+    FragColor = vec4(tex.rgb * lighting, tex.a);
 }
