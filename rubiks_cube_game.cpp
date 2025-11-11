@@ -13,6 +13,7 @@
 #include "empty.h"
 #include "rubiks_cube_part.h"
 #include "cube.h"
+#include "keypadRotation.h"
 
 void RubiksCubeGame::Initialize()
 {
@@ -344,19 +345,20 @@ void RubiksCubeGame::keyCallback(int key, int scancode, int action, int mods)
     }
 }
 
+// apply rotation to keypad to align with face's up vector
+// then return the cubeXYZ string depending on keypad selection
 std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
 {
-    glm::vec3 cameraPointAt = world.getCamera().getPointingDirection();
-    glm::vec3 cameraRight = glm::cross(cameraPointAt, World::Up);
-    glm::vec3 cameraUp = glm::cross(cameraRight, cameraPointAt);
-    glm::vec3 cubeToCameraDirection = glm::normalize(world.getCamera().getPosition());
-
-    // determine rotation
-    glm::vec3 faceNormalWorld = glm::normalize(world.getObject("Rubiks Cube").getRotation() * cubeFaceNormals[visibleFaceIndex-1]);
+// determine rotation
+    // Face Normal
+    glm::vec3 faceNormalLocal = cubeFaceNormals[visibleFaceIndex-1];
+    glm::vec3 faceNormalWorld = glm::normalize(world.getObject("Rubiks Cube").getRotation() * faceNormalLocal);
     //std::cout << "face normal: " << glm::to_string(faceNormalWorld) << std::endl;
+    // arbitrary Up Vector per face; baseline for 0° rotation;
     glm::vec3 referenceUpLocal = localUp[static_cast<Face>(visibleFaceIndex)];
     glm::vec3 referenceUpWorld = glm::normalize(world.getObject("Rubiks Cube").getRotation() * referenceUpLocal);
     //std::cout << "face reference up vector: " << glm::to_string(referenceUpWorld) << std::endl;
+    glm::vec3 cameraUp = world.getCamera().getUp();
     glm::vec3 projectedCameraUp = cameraUp - glm::dot(cameraUp, faceNormalWorld) * faceNormalWorld;
     projectedCameraUp = glm::normalize(projectedCameraUp);
     //std::cout << "projected camera up: " << glm::to_string(projectedCameraUp) << std::endl;
@@ -365,6 +367,7 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
         glm::dot(referenceUpWorld, projectedCameraUp)
     ));
     //std::cout << "rotation: " << std::to_string(rotationAngle) << std::endl;
+    // number of 90° rotations to apply to the keypad
     rotationSteps = static_cast<int>(round(rotationAngle / 90.0f)) % 4;
     if (rotationSteps < 0)
         rotationSteps+=4;
@@ -373,62 +376,10 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
     int rotatedX=x, rotatedY=y;
     //std::cout << "rotating ("+std::to_string(rotatedX)+","+std::to_string(rotatedY)+") around (1,1)" << std::endl;
     // rotate around (1,1)
-    for (int remainingRotations=rotationSteps; remainingRotations>0; remainingRotations--)
-    {
-        switch(rotatedX)
-        {
-            case 0:
-                switch(rotatedY)
-                {
-                    case 0:
-                        rotatedY=2;
-                        break;
-                    case 1:
-                        rotatedX=1;
-                        rotatedY=2;
-                        break;
-                    case 2:
-                        rotatedX=2;
-                        break;
-                }
-                break;
-            case 1:
-                switch(rotatedY)
-                {
-                    case 0:
-                        rotatedX=0;
-                        rotatedY=1;
-                        break;
-                    case 1:
-                        rotatedX=1;
-                        rotatedY=1;
-                        break;
-                    case 2:
-                        rotatedX=2;
-                        rotatedY=1;
-                        break;
-                }
-                break;
-            case 2:
-                switch(rotatedY)
-                {
-                    case 0:
-                        rotatedX=0;
-                        break;
-                    case 1:
-                        rotatedX=1;
-                        rotatedY=0;
-                        break;
-                    case 2:
-                        rotatedY=0;
-                        break;
-                }
-                break;
-        }
-    }
+    KeypadRotation::apply(rotationSteps, rotatedX, rotatedY);
     //std::cout << rotatedX << rotatedY << std::endl;
 
-
+// return "cubeXYZ" based on visible face and rotated keypad XY
     switch(static_cast<Face>(visibleFaceIndex))
     {
         case Face::Front:

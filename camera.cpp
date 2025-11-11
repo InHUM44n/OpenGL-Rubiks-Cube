@@ -18,7 +18,7 @@ void Camera::pointAt(const glm::vec3& targetPosition)
     glm::vec3 right = glm::normalize(glm::cross(forward, worldUp));
     glm::vec3 cameraUp = glm::normalize(glm::cross(right, forward));
     
-    glm::mat3 rotationMatrix(right, cameraUp, -forward);
+    glm::mat3 rotationMatrix = glm::mat3(right, cameraUp, -forward);
     setRotation(glm::quat_cast(rotationMatrix));
 }
 
@@ -26,6 +26,16 @@ glm::vec3 Camera::getPointingDirection() const
 {
     glm::vec3 forward = this->getRotation() * glm::vec3(0.0f, 0.0f, -1.0f);
     return glm::normalize(forward);
+}
+
+glm::vec3 Camera::getRight() const
+{
+    return glm::normalize(glm::cross(World::Up, getPointingDirection()));
+}
+
+glm::vec3 Camera::getUp() const
+{
+    return -glm::cross(getRight(), getPointingDirection());
 }
 
 void Camera::printDebug() const
