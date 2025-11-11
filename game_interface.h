@@ -10,7 +10,7 @@ class GameInterface
 {
 public:
     virtual void Initialize() {}
-    virtual void Initialize(GLFWwindow* window) {Initialize(); this->window=window;}
+    virtual void Initialize(GLFWwindow* window) {}
     
     virtual void Update(const double& deltaTime) {}
     virtual void Render(const float& aspectRatio) {}
@@ -18,7 +18,6 @@ public:
     virtual void ClearResources() {}
 
     virtual void setWindow(GLFWwindow* window) {this->window = window;}
-    GLFWwindow* getWindow() {return window;}
-private:
+protected:
     GLFWwindow* window;
 };

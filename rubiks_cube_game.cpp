@@ -23,12 +23,16 @@ void RubiksCubeGame::Initialize()
     // Shared Texture for all cubelets
     rubiksTexture = std::make_shared<Texture>();
     rubiksTexture->loadFromFile("textures/Texture.jpg");
+    // highlight for mouse hover
     highlightTexture = std::make_shared<Texture>();
     highlightTexture->loadFromFile("textures/Highlight.png");
+    // yellow Highlight for selection
     yellowHighlightTexture = std::make_shared<Texture>();
     yellowHighlightTexture->loadFromFile("textures/HighlightYellow.png");
 
+    // The Livingobject rubiksCubeHandle is the Parent of all cubelets in the inheritance tree.
     std::unique_ptr<LivingObject> rubiksCubeHandle = std::make_unique<LivingObject>(std::make_unique<Empty>());
+    // add cubelets to the handle, set their Position relative to the handle and set their texture.
     for (int x = 0; x < 3; ++x)
         for (int y = 0; y < 3; ++y)
             for (int z = 0; z < 3; ++z)
@@ -42,40 +46,44 @@ void RubiksCubeGame::Initialize()
     rubiksCubeHandle->getChild("cube222").getChild("highlight").getModel().setTexture(highlightTexture);
     rubiksCubeHandle->getChild("cube222").getChild("highlight").printDebug();*/
     
+    // add cube to the world
     world.addObject("Rubiks Cube", std::move(rubiksCubeHandle));
 
     // set Key Callback
-    glfwSetKeyCallback(getWindow(), staticKeyCallback);
+    glfwSetKeyCallback(window, staticKeyCallback);
 
+    // load shader files
     shader = ShaderUtil::CreateShaderProgram("shaders/shader.vert", "shaders/shader.frag");
 }
 
+// initialize with window pointer to access that window later
 void RubiksCubeGame::Initialize(GLFWwindow* window)
 {
-    this->setWindow(window);
+    this->window = window;
     glfwSetWindowUserPointer(window, this);
-    Initialize();
+    this->Initialize();
 }
 
 void RubiksCubeGame::Update(const double& deltaTime)
 {
-    // debug transforms
+    // DEBUG transforms
     // world.getObject("Rubiks Cube").getChild("cube222").setRotation(glm::normalize(glm::quat(glm::vec3(0, 0, sin(glfwGetTime())))));
-    // debug for cursor position
+    // DEBUG cursor position
     // std::cout << "Cursor Position: " << lastCursorPosition[0] << ", " << lastCursorPosition[1] << std::endl;
+    // retrieve cursor Position
     double currentCursorPosition[2];
-    glfwGetCursorPos(getWindow(), &currentCursorPosition[0], &currentCursorPosition[1]);
+    glfwGetCursorPos(window, &currentCursorPosition[0], &currentCursorPosition[1]);
     double cursorDifferenceX = currentCursorPosition[0] - lastCursorPosition[0];
     double cursorDifferenceY = currentCursorPosition[1] - lastCursorPosition[1];
-    if ((cursorDifferenceX > 0.0f || cursorDifferenceY > 0.0f) && hoveredCubelet != "")
+    if ((cursorDifferenceX > 0.0f || cursorDifferenceY > 0.0f))
     {
         // code for mouse cube highlighting
     }
     // Cube rotation
-    if (glfwGetMouseButton(getWindow(), GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS)
+    if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS)
     {
         int windowWidth, windowHeight;
-        glfwGetFramebufferSize(getWindow(), &windowWidth, &windowHeight);
+        glfwGetFramebufferSize(window, &windowWidth, &windowHeight);
 
         double cursorDifferencePercentageX = cursorDifferenceX / (double)windowWidth;
         double cursorDifferencePercentageY = cursorDifferenceY / (double)windowHeight;
