@@ -6,7 +6,7 @@ RubiksCubePart::RubiksCubePart(const float& size)
     // TODO: find out why the texels are always offset by 1
     float currentTexelOffset = -0.125f;
 
-    // helper function
+    // helper function to add a single vertex
     auto pushVertex = [&](const glm::vec3& position, const glm::vec2& uv, const glm::vec3& vertexNormal)
     {
         triangleCoordinates.push_back(position.x);

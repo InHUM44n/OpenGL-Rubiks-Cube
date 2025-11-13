@@ -103,7 +103,6 @@ void RubiksCubeGame::Update(const double& deltaTime)
         {
             biggestDot = glm::dot(cubeFaceNormalsTransformed[i], cubeToCamera);
             visibleFaceIndex = i+1;
-            visibleFaceNormal = cubeFaceNormalsTransformed[i];
         }
     }
     // Debug

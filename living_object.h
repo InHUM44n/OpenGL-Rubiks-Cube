@@ -8,6 +8,8 @@
 
 #include "model.h"
 
+// LivingObjects are placed in the world.
+// They can have child LivingObjects and remember a pointer to their parent.
 class LivingObject
 {
 public:

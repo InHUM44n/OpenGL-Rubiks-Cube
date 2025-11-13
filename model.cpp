@@ -6,6 +6,7 @@ IModel::~IModel()
     if (VBO != 0) glDeleteBuffers(1, &VBO);
 }
 
+// setup uses the vertex data to create the VBO for the model.
 void IModel::setup(const std::vector<float>& vertices)
 {
     glGenVertexArrays(1, &VAO);

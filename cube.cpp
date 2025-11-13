@@ -4,7 +4,7 @@
 
 Cube::Cube(const float& size)
 {
-    // helper function
+    // helper function to add a single vertex
     auto pushVertex = [&](const glm::vec3& position, const glm::vec2& uv, const glm::vec3& vertexNormal)
     {
         triangleCoordinates.push_back(position.x);

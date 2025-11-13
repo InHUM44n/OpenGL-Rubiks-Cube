@@ -71,15 +71,21 @@ protected:
     unsigned int shader;
     float rotationFactor = 5.f;
     double lastCursorPosition[2];
+    // id of the currently selected cubelet
     std::string selectedCubelet = "";
+    // during animation the cubelet is deselected.
     std::string rememberSelectedCubelet = "";
+    // id of the cubelet the mouse is hovering over
     std::string hoveredCubelet = "";
+    // textures
     std::shared_ptr<Texture> rubiksTexture;
     std::shared_ptr<Texture> highlightTexture;
     std::shared_ptr<Texture> yellowHighlightTexture;
+    // the visible Face
     int visibleFaceIndex;
-    glm::vec3 visibleFaceNormal;
+    // rotation Steps for the keypad, to align it with the face's up vector
     int rotationSteps;
+    // information about the current rotation, carried over frames
     std::vector<LivingObject*> rotatingCubelets;
     std::map<LivingObject*, glm::quat> rotationStart;
     std::map<LivingObject*, glm::quat> rotationEnd;
@@ -90,6 +96,7 @@ protected:
     bool isRotating = false;
     double rotationStartTime;
     std::vector<std::string> cubeletsToRefresh;
+    // duration of rotation animation, in seconds
     constexpr static double ROTATION_DURATION = .2;
     World world;
 };

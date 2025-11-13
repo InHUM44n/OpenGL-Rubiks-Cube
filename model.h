@@ -8,6 +8,7 @@
 
 #include "texture.h"
 
+// IModel serves as a parent class for all models
 class IModel
 {
 public:

@@ -1,6 +1,7 @@
 #pragma once
 #include "model.h"
 
+// A normal cube model
 class Cube : public IModel
 {
 public:

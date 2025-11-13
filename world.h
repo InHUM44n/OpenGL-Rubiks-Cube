@@ -7,10 +7,12 @@
 
 class LivingObject;
 
+// The World has a root object, to which all Objects in the World are attached to as children.
 class World
 {
 public:
-    // Notiz an selbst: vor Abgabe fragen ob C++17 features wie inline erlaubt sind.
+    // TODO: ask about C++17 features like inline.
+    
     // World is right-handed Z-up.
     static inline const glm::vec3 Up = glm::vec3(0.0f, 0.0f, 1.0f);
     World();
