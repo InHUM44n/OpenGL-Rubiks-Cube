@@ -70,7 +70,7 @@ void RubiksCubeGame::Update(const double& deltaTime)
     // world.getObject("Rubiks Cube").getChild("cube222").setRotation(glm::normalize(glm::quat(glm::vec3(0, 0, sin(glfwGetTime())))));
     // DEBUG cursor position
     // std::cout << "Cursor Position: " << lastCursorPosition[0] << ", " << lastCursorPosition[1] << std::endl;
-    // retrieve cursor Position
+// retrieve cursor Position
     double currentCursorPosition[2];
     glfwGetCursorPos(window, &currentCursorPosition[0], &currentCursorPosition[1]);
     double cursorDifferenceX = currentCursorPosition[0] - lastCursorPosition[0];
@@ -79,42 +79,22 @@ void RubiksCubeGame::Update(const double& deltaTime)
     {
         // code for mouse cube highlighting
     }
-    // Cube rotation
+    // Right Mouse Button -> Cube rotation
     if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS)
     {
-        int windowWidth, windowHeight;
-        glfwGetFramebufferSize(window, &windowWidth, &windowHeight);
-
-        double cursorDifferencePercentageX = cursorDifferenceX / (double)windowWidth;
-        double cursorDifferencePercentageY = cursorDifferenceY / (double)windowHeight;
-        if ((cursorDifferenceX > 0.0f || cursorDifferenceY > 0.0f) && selectedCubelet != "")
-        {
-            deselectCubelet(selectedCubelet);
-        }
-
-        glm::vec3 cameraLookAt = world.getCamera().getPointingDirection();
-        glm::vec3 rightVector = glm::normalize(glm::cross(cameraLookAt, World::Up));
-        glm::vec3 upVector = glm::normalize(glm::cross(rightVector, cameraLookAt));
-        glm::vec3 rotationAngles = rotationFactor * (static_cast<float>(cursorDifferencePercentageY) * rightVector + static_cast<float>(cursorDifferencePercentageX) * upVector);
-        /* DEBUG
-        std::cout << "cursor Difference Percentage X: " << cursorDifferencePercentageX << std::endl;
-        std::cout << "Cursor Difference Percentage Y: " << cursorDifferencePercentageY << std::endl;
-        std::cout << "camera look at Vector: " << glm::to_string(cameraLookAt) << std::endl;
-        std::cout << "right Vector: " << glm::to_string(rightVector) << std::endl;
-        std::cout << "up Vector: " << glm::to_string(upVector) << std::endl;
-        std::cout << "rotation Angles: " << glm::to_string(rotationAngles) << std::endl;*/
-        world.getObject("Rubiks Cube").rotate(rotationAngles);
+        updateCubeRotation(cursorDifferenceX, cursorDifferenceY);
     }
 
-    // looking at face detection
+// looking at face detection
+    // rotate the default cubeFaceNormals to align with cube
     std::vector<glm::vec3> cubeFaceNormalsTransformed = cubeFaceNormals;
-    // rotate cubeFaceNormals to align with Object
     glm::quat cubeRotation = world.getObject("Rubiks Cube").getRotation();
     for (auto& n : cubeFaceNormalsTransformed)
         n = cubeRotation * n;
-    // Cube is always at (0,0,0), so just use camera position
+    
+    // Cube is always at (0,0,0), so just use camera position for cubeToCamera
     glm::vec3 cubeToCamera = glm::normalize(world.getCamera().getPosition());
-    // greatest dot product of normal = face pointing toward camera
+    // greatest dot product of faceNormal and cubeToCamera = face pointing toward camera
     float biggestDot = -1.0f;
     visibleFaceIndex = -1;
     for (int i = 0; i < cubeFaceNormalsTransformed.size(); ++i)
@@ -129,71 +109,13 @@ void RubiksCubeGame::Update(const double& deltaTime)
     // Debug
     // std::cout << "visible Face: " << visibleFaceIndex << std::endl;
 
-    // rotation Animation
+    // only update Animation when rotating
     if (isRotating)
     {
-        double currentTime = glfwGetTime();
-        double timeSpentOnAnimation = currentTime - rotationStartTime;
-        if (timeSpentOnAnimation < ROTATION_DURATION)
-        {
-            // interpolate cubelet rotation
-            for (LivingObject*& cubelet : rotatingCubelets)
-            {
-                cubelet->setRotation(glm::normalize(glm::lerp(rotationStart[cubelet], rotationEnd[cubelet], static_cast<float>(timeSpentOnAnimation/ROTATION_DURATION))));
-                glm::vec3 position;
-                if (glm::distance(positionStart[cubelet], positionEnd[cubelet]) > 0.01f)
-                {
-                    if (rotationAxis == 'x')
-                    {
-                        glm::vec2 start2D = glm::vec2(positionStart[cubelet].y, positionStart[cubelet].z);
-                        glm::vec2 end2D = glm::vec2(positionEnd[cubelet].y, positionEnd[cubelet].z);
-                        glm::vec2 lerp2D = glm::normalize(glm::mix(start2D, end2D, static_cast<float>(timeSpentOnAnimation / ROTATION_DURATION)));
-                        lerp2D = distanceFromAxis[cubelet] * lerp2D;
-                        position = glm::vec3(positionStart[cubelet].x, lerp2D.x, lerp2D.y);
-                    }
-                    else if (rotationAxis == 'y')
-                    {
-                        glm::vec2 start2D = glm::vec2(positionStart[cubelet].x, positionStart[cubelet].z);
-                        glm::vec2 end2D = glm::vec2(positionEnd[cubelet].x, positionEnd[cubelet].z);
-                        glm::vec2 lerp2D = glm::normalize(glm::mix(start2D, end2D, static_cast<float>(timeSpentOnAnimation / ROTATION_DURATION)));
-                        lerp2D = distanceFromAxis[cubelet] * lerp2D;
-                        position = glm::vec3(lerp2D.x, positionStart[cubelet].y, lerp2D.y);
-                    }
-                    else
-                    {
-                        glm::vec2 start2D = glm::vec2(positionStart[cubelet].x, positionStart[cubelet].y);
-                        glm::vec2 end2D = glm::vec2(positionEnd[cubelet].x, positionEnd[cubelet].y);
-                        glm::vec2 lerp2D = glm::normalize(glm::mix(start2D, end2D, static_cast<float>(timeSpentOnAnimation / ROTATION_DURATION)));
-                        lerp2D = distanceFromAxis[cubelet] * lerp2D;
-                        position = glm::vec3(lerp2D.x, lerp2D.y, positionStart[cubelet].z);
-                    }
-                }
-                else
-                    position = positionEnd[cubelet];
-                
-                cubelet->setPosition(position);
-            }
-        }
-        else
-        {
-            for (LivingObject*& cubelet : rotatingCubelets)
-            {
-                cubelet->setRotation(rotationEnd[cubelet]);
-                cubelet->setPosition(positionEnd[cubelet]);
-            }
-            isRotating = false;
-            rotatingCubelets.clear();
-            rotationStart.clear();
-            rotationEnd.clear();
-            positionStart.clear();
-            positionEnd.clear();
-            distanceFromAxis.clear();
-            refreshCubelets();
-            cubeletsToRefresh.clear();
-            selectCubelet(rememberSelectedCubelet);
-        } 
+        updateAnimation();
     }
 
+    // update last cursor Position for next Tick
     lastCursorPosition[0] = currentCursorPosition[0];
     lastCursorPosition[1] = currentCursorPosition[1];
 }
@@ -203,15 +125,18 @@ void RubiksCubeGame::ClearResources()
 
 }
 
+// draw to window
 void RubiksCubeGame::Render(const float& aspectRatio)
 {
-    Camera* camera = &getWorld().getCamera();
+    // build view projection matrix
+    Camera* camera = &world.getCamera();
     glm::mat4 rotation = glm::mat4_cast(glm::conjugate(camera->getRotation())); // inverse rotation
     glm::mat4 translation = glm::translate(glm::mat4(1.0f), -camera->getPosition());
     glm::mat4 view = rotation * translation;
     glm::mat4 projection = glm::perspective(glm::radians(camera->getFov()), aspectRatio, camera->getNearPlane(), camera->getFarPlane());
     glm::mat4 viewProjection = projection * view;
 
+    // set up shader and parameters
     glUseProgram(shader);
     GLuint modelLoc = glGetUniformLocation(shader, "uModel");
     GLuint normalMatrixLoc = glGetUniformLocation(shader, "uNormalMatrix");
@@ -229,15 +154,18 @@ void RubiksCubeGame::Render(const float& aspectRatio)
     glUniform3fv(lightColorLoc, 1, glm::value_ptr(lightColor));
     glUniform3fv(viewPosLoc, 1, glm::value_ptr(viewPos));
 
-    for (auto& pair : getWorld().getObjects())
+    // draw all objects in the world, and their children
+    for (auto& pair : world.getObjects())
     {
         renderObjectsRecursively(aspectRatio, pair.second, viewProjection, mvpLoc, modelLoc, normalMatrixLoc);
     }
+    // print errors, if anything went wrong
     GLenum error = glGetError();
     if (error != GL_NO_ERROR)
         std::cout << "OpenGL Error: " << error << std::endl;
 }
 
+// first draw the object, then its children
 void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc, const GLuint& modelLoc, const GLuint& normalMatrixLoc) const
 {
     GLsizei vertCount = static_cast<GLsizei>(object->getModel().getVerts().size() / 8);
@@ -245,6 +173,7 @@ void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const st
     // don't bother drawing empties
     if (vertCount > 0)
     {
+        // build model view projection
         glm::mat4 model = glm::translate(glm::mat4(1.0f), object->getWorldPosition());
         model *= glm::mat4_cast(object->getWorldRotation());
         glm::mat4 modelViewProjection = viewProjection * model;
@@ -255,11 +184,13 @@ void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const st
         glm::mat4 normalMatrix = glm::transpose(glm::inverse(model));
         glUniformMatrix4fv(normalMatrixLoc, 1, GL_FALSE, glm::value_ptr(normalMatrix));
 
+        // draw call
         object->getModel().bind();
         glDrawArrays(GL_TRIANGLES, 0, vertCount);
         object->getModel().unbind();
     }
 
+    // now, render all children
     for (auto& childPair : object->getChildren())
     {
         renderObjectsRecursively(aspectRatio, childPair.second, viewProjection, mvpLoc, modelLoc, normalMatrixLoc);
@@ -272,6 +203,7 @@ void RubiksCubeGame::deselectCubelet(const std::string& cubelet)
     selectedCubelet = "";
 }
 
+// key callback function has to be static. the static function calls the keyCallback function on the game instance
 void RubiksCubeGame::staticKeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
     RubiksCubeGame* instance = static_cast<RubiksCubeGame*>(glfwGetWindowUserPointer(window));
@@ -283,6 +215,7 @@ void RubiksCubeGame::staticKeyCallback(GLFWwindow* window, int key, int scancode
         std::cout << "no instance of RubiksCubeGame found" << std::endl;
 }
 
+// keyboard press functions
 void RubiksCubeGame::keyCallback(int key, int scancode, int action, int mods)
 {
     if (action == GLFW_PRESS)
@@ -291,6 +224,7 @@ void RubiksCubeGame::keyCallback(int key, int scancode, int action, int mods)
         bool setNewSelection = false;
         switch (key)
         {
+            // keypad keys set a new "selected Cubelet"
             case GLFW_KEY_KP_1:
                 setNewSelection = true;
                 newSelection = getCubeletFromKeyPad(0, 0);
@@ -327,6 +261,7 @@ void RubiksCubeGame::keyCallback(int key, int scancode, int action, int mods)
                 setNewSelection = true;
                 newSelection = getCubeletFromKeyPad(2, 2);
                 break;
+            // arrow keys rotate the selected cubelet towards the corresponding direction
             case GLFW_KEY_UP:
                 if (selectedCubelet != "" && !isRotating)
                     rotate(Direction::Up);
@@ -344,6 +279,7 @@ void RubiksCubeGame::keyCallback(int key, int scancode, int action, int mods)
                     rotate(Direction::Right);
                 break;
         }
+        // if a keypad button was pressed to select a new cubelet, update the selection highlight.
         if (setNewSelection == true)
         {
             if (selectedCubelet != "")
@@ -413,24 +349,29 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
     }
 }
 
+// rotate the selected cubelet toward the given direction, relative to the camera
 void RubiksCubeGame::rotate(const Direction& rotationDirection)
 {
-    // Debug
+    // remember the selected cubelet, so it can be highlighted again, after the animation finishes.
     rememberSelectedCubelet = selectedCubelet;
+    
+    // determine the axis to rotate around
+    glm::quat rotationQuat = glm::angleAxis(glm::radians(-90.0f * (rotationSteps+static_cast<int>(rotationDirection))), cubeFaceNormals[visibleFaceIndex - 1]);
+    glm::vec3 rotatingTowardsVector = rotationQuat * localUp[static_cast<Face>(visibleFaceIndex)];
+    std::vector<LivingObject*> cubeletsToRotate;
+    glm::vec3 rotateAround = glm::cross(rotatingTowardsVector, cubeFaceNormals[visibleFaceIndex - 1]);
+    /* DEBUG
     std::cout << "Visible face: " << visibleFaceIndex << std::endl;
     std::cout << "Selected Cubelet: " << selectedCubelet << std::endl;
     std::cout << "Rotation Steps: " << rotationSteps << std::endl;
     std::cout << "This Face's Normal Vector: " << glm::to_string(cubeFaceNormals[visibleFaceIndex-1]) << std::endl;
     std::cout << "This Face's \"Up\" Vector: " << glm::to_string(localUp[static_cast<Face>(visibleFaceIndex)]) << std::endl;
-    glm::quat rotationQuat = glm::angleAxis(glm::radians(-90.0f * (rotationSteps+static_cast<int>(rotationDirection))), cubeFaceNormals[visibleFaceIndex - 1]);
-    glm::vec3 rotatingTowardsVector = rotationQuat * localUp[static_cast<Face>(visibleFaceIndex)];
     std::cout << "Rotated Up Vector: " << glm::to_string(rotatingTowardsVector) << std::endl;
     std::cout << "Rotating in camera space: " << directionStrings[rotationDirection] << std::endl;
     std::cout << "Rotating in local space towards: " << glm::to_string(rotatingTowardsVector) << std::endl;
-
-    std::vector<LivingObject*> cubeletsToRotate;
-    glm::vec3 rotateAround = glm::cross(rotatingTowardsVector, cubeFaceNormals[visibleFaceIndex-1]);
-    std::cout << "rotating around: " << glm::to_string(rotateAround) << std::endl;
+    std::cout << "rotating around: " << glm::to_string(rotateAround) << std::endl;*/
+    
+    // set the corresponding cubes up for the rotation animation
     if (rotateAround.x > .9f || rotateAround.x < -.9f)
     {
         // rotate around X-Axis
@@ -483,15 +424,16 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
             }
     }
     
-    //this might go wrong
     deselectCubelet(selectedCubelet);
     isRotating = true;
     rotationStartTime = glfwGetTime();
     rotatingCubelets = cubeletsToRotate;
 }
 
+// update the cubelets' names, depending on where they are in local space
 void RubiksCubeGame::refreshCubelets()
 {
+    // move the cubelets into a temporary container, with corrected names
     LivingObject* rubiksCube = &world.getObject("Rubiks Cube");
     std::unique_ptr<LivingObject> temporaryContainer = std::make_unique<LivingObject>(std::make_unique<Empty>());
     for (std::string& cubeletName : cubeletsToRefresh)
@@ -510,6 +452,7 @@ void RubiksCubeGame::refreshCubelets()
     {
         newChildNames.push_back(child.first);
     }
+    // move the cubelets back into the world
     for (auto& name : newChildNames)
     {
         std::unique_ptr<LivingObject> extractedContainerCubelet = temporaryContainer->moveChild(name);
@@ -517,10 +460,107 @@ void RubiksCubeGame::refreshCubelets()
     }
 }
 
+// set selection and mark the corresponding cubelet with a yellow highlight
 void RubiksCubeGame::selectCubelet(const std::string& newSelection)
 {
     std::unique_ptr<LivingObject> selectionHighlightObj = std::make_unique<LivingObject>(std::make_unique<Cube>(7 / 18.0f));
     selectionHighlightObj->getModel().setTexture(yellowHighlightTexture);
     world.getObject("Rubiks Cube").getChild(newSelection).addChild("highlight", std::move(selectionHighlightObj));
     selectedCubelet = newSelection;
+}
+
+// update the cube handle's rotation quaternion from mouse movement
+void RubiksCubeGame::updateCubeRotation(const int& cursorDifferenceX, const int& cursorDifferenceY)
+{
+    int windowWidth, windowHeight;
+    glfwGetFramebufferSize(window, &windowWidth, &windowHeight);
+
+    double cursorDifferencePercentageX = cursorDifferenceX / (double)windowWidth;
+    double cursorDifferencePercentageY = cursorDifferenceY / (double)windowHeight;
+    if ((cursorDifferenceX > 0.0f || cursorDifferenceY > 0.0f) && selectedCubelet != "")
+    {
+        deselectCubelet(selectedCubelet);
+    }
+
+    glm::vec3 rotationAngles = rotationFactor * (static_cast<float>(cursorDifferencePercentageY) * -world.getCamera().getRight() + static_cast<float>(cursorDifferencePercentageX) * world.getCamera().getUp());
+    /* DEBUG
+    std::cout << "cursor Difference Percentage X: " << cursorDifferencePercentageX << std::endl;
+    std::cout << "Cursor Difference Percentage Y: " << cursorDifferencePercentageY << std::endl;
+    std::cout << "camera look at Vector: " << glm::to_string(cameraLookAt) << std::endl;
+    std::cout << "right Vector: " << glm::to_string(rightVector) << std::endl;
+    std::cout << "up Vector: " << glm::to_string(upVector) << std::endl;
+    std::cout << "rotation Angles: " << glm::to_string(rotationAngles) << std::endl;*/
+    world.getObject("Rubiks Cube").rotate(rotationAngles);
+}
+
+// called each frame during rotation animation
+void RubiksCubeGame::updateAnimation()
+{
+    double currentTime = glfwGetTime();
+    double timeSpentOnAnimation = currentTime - rotationStartTime;
+    if (timeSpentOnAnimation < ROTATION_DURATION)
+    {
+        // use normalized linear interpolation around the axis
+        for (LivingObject*& cubelet : rotatingCubelets)
+        {
+            // interpolation of rotation is simple:
+            cubelet->setRotation(glm::normalize(glm::lerp(rotationStart[cubelet], rotationEnd[cubelet], static_cast<float>(timeSpentOnAnimation / ROTATION_DURATION))));
+            // interpolation of position requires knowledge of rotation axis and cubelet's distance from the axis.
+            glm::vec3 position;
+            // this check is so the position of the cubelets doesn't get normalized when cubelet lies on an axis.
+            if (glm::distance(positionStart[cubelet], positionEnd[cubelet]) > 0.01f)
+            {
+                if (rotationAxis == 'x')
+                {
+                    glm::vec2 start2D = glm::vec2(positionStart[cubelet].y, positionStart[cubelet].z);
+                    glm::vec2 end2D = glm::vec2(positionEnd[cubelet].y, positionEnd[cubelet].z);
+                    glm::vec2 lerp2D = glm::normalize(glm::mix(start2D, end2D, static_cast<float>(timeSpentOnAnimation / ROTATION_DURATION)));
+                    lerp2D = distanceFromAxis[cubelet] * lerp2D;
+                    position = glm::vec3(positionStart[cubelet].x, lerp2D.x, lerp2D.y);
+                }
+                else if (rotationAxis == 'y')
+                {
+                    glm::vec2 start2D = glm::vec2(positionStart[cubelet].x, positionStart[cubelet].z);
+                    glm::vec2 end2D = glm::vec2(positionEnd[cubelet].x, positionEnd[cubelet].z);
+                    glm::vec2 lerp2D = glm::normalize(glm::mix(start2D, end2D, static_cast<float>(timeSpentOnAnimation / ROTATION_DURATION)));
+                    lerp2D = distanceFromAxis[cubelet] * lerp2D;
+                    position = glm::vec3(lerp2D.x, positionStart[cubelet].y, lerp2D.y);
+                }
+                else
+                {
+                    glm::vec2 start2D = glm::vec2(positionStart[cubelet].x, positionStart[cubelet].y);
+                    glm::vec2 end2D = glm::vec2(positionEnd[cubelet].x, positionEnd[cubelet].y);
+                    glm::vec2 lerp2D = glm::normalize(glm::mix(start2D, end2D, static_cast<float>(timeSpentOnAnimation / ROTATION_DURATION)));
+                    lerp2D = distanceFromAxis[cubelet] * lerp2D;
+                    position = glm::vec3(lerp2D.x, lerp2D.y, positionStart[cubelet].z);
+                }
+            }
+            else
+                position = positionEnd[cubelet];
+
+            cubelet->setPosition(position);
+        }
+    }
+    else
+    // rotation animation is finished
+    {
+        for (LivingObject*& cubelet : rotatingCubelets)
+        {
+            cubelet->setRotation(rotationEnd[cubelet]);
+            cubelet->setPosition(positionEnd[cubelet]);
+        }
+        isRotating = false;
+        // clean up
+        rotatingCubelets.clear();
+        rotationStart.clear();
+        rotationEnd.clear();
+        positionStart.clear();
+        positionEnd.clear();
+        distanceFromAxis.clear();
+        // update the names of the cubelets, depending on where they ended up in local space after the rotation.
+        refreshCubelets();
+        cubeletsToRefresh.clear();
+        // reapply the yellow highlight to the selected cubelet
+        selectCubelet(rememberSelectedCubelet);
+    }
 }

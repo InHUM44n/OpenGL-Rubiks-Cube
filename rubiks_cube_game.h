@@ -33,6 +33,7 @@ public:
         { Direction::Left, "Left"},
         { Direction::Right, "Right"}
     };
+    // normal vector for each face, in the correct order
     std::vector<glm::vec3> cubeFaceNormals =
     {
         { 0, 0, 1 },  // +Z: Face 1
@@ -56,16 +57,16 @@ public:
     virtual void Update(const double& deltaTime) override;
     virtual void ClearResources() override;
     virtual void Render(const float& aspectRatio) override;
-    World& getWorld() {return world;}
+    std::string getCubeletFromKeyPad(const int& x, const int& y);
+protected:
     void deselectCubelet(const std::string& cubelet);
     void selectCubelet(const std::string& cubelet);
-    std::string getCubeletFromKeyPad(const int& x, const int& y);
-private:
     static void staticKeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
     void keyCallback(int key, int scancode, int action, int mods);
-    virtual void renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc, const GLuint& modelLoc, const GLuint& normalMatrixLoc) const;
+    void renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc, const GLuint& modelLoc, const GLuint& normalMatrixLoc) const;
+    void updateCubeRotation(const int& cursorDifferenceX, const int& cursorDifferenceY);
     void refreshCubelets();
-    World world;
+    void updateAnimation();
     void rotate(const Direction& rotationDirection);
     unsigned int shader;
     float rotationFactor = 5.f;
@@ -90,4 +91,5 @@ private:
     double rotationStartTime;
     std::vector<std::string> cubeletsToRefresh;
     constexpr static double ROTATION_DURATION = .2;
+    World world;
 };
