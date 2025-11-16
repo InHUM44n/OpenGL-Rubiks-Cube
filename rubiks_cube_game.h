@@ -64,7 +64,7 @@ protected:
     static void staticKeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
     void keyCallback(int key, int scancode, int action, int mods);
     void renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc, const GLuint& modelLoc, const GLuint& normalMatrixLoc) const;
-    void updateCubeRotation(const int& cursorDifferenceX, const int& cursorDifferenceY);
+    void updateCubeRotation(const double& cursorDifferenceX, const double& cursorDifferenceY);
     void refreshCubelets();
     void updateAnimation();
     void rotate(const Direction& rotationDirection);

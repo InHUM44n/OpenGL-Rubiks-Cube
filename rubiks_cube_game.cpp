@@ -469,7 +469,7 @@ void RubiksCubeGame::selectCubelet(const std::string& newSelection)
 }
 
 // update the cube handle's rotation quaternion from mouse movement
-void RubiksCubeGame::updateCubeRotation(const int& cursorDifferenceX, const int& cursorDifferenceY)
+void RubiksCubeGame::updateCubeRotation(const double& cursorDifferenceX, const double& cursorDifferenceY)
 {
     int windowWidth, windowHeight;
     glfwGetFramebufferSize(window, &windowWidth, &windowHeight);
