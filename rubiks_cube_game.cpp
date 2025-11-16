@@ -4,6 +4,7 @@
 #include <cmath>
 #include <iostream>
 #include <vector>
+#include <thread>
 
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/string_cast.hpp>
@@ -14,6 +15,7 @@
 #include "rubiks_cube_part.h"
 #include "cube.h"
 #include "keypadRotation.h"
+#include "sound.h"
 
 void RubiksCubeGame::Initialize()
 {
@@ -351,6 +353,10 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
 // rotate the selected cubelet toward the given direction, relative to the camera
 void RubiksCubeGame::rotate(const Direction& rotationDirection)
 {
+    // Play rotation sound on a seperate thread
+    std::thread t(SoundManager::playSound, "click.wav");
+    t.detach();
+    
     // remember the selected cubelet, so it can be highlighted again, after the animation finishes.
     rememberSelectedCubelet = selectedCubelet;
     

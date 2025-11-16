@@ -8,7 +8,11 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/ExternalResources/glfw/include
     ${CMAKE_SOURCE_DIR}/ExternalResources/glm
     ${CMAKE_SOURCE_DIR}/ExternalResources/stb
+    ${CMAKE_SOURCE_DIR}/ExternalResources/portaudio/include
+    ${CMAKE_SOURCE_DIR}/ExternalResources/dr_libs
 )
+
+add_subdirectory("ExternalResources/portaudio" "ExternalResources/portaudio_build" EXCLUDE_FROM_ALL)
 
 # Platform-specific settings
 if(WIN32)
@@ -57,9 +61,19 @@ add_custom_target(copy_textures ALL
     "$<TARGET_FILE_DIR:OGLRubiksCube>/textures"
 )
 
+# Copy sounds
+add_custom_target(copy_sounds ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    "${CMAKE_SOURCE_DIR}/sounds"
+    "$<TARGET_FILE_DIR:OGLRubiksCube>/sounds"
+)
+
 add_executable(OGLRubiksCube ${SRC_FILES})
 
-target_link_libraries(OGLRubiksCube ${PLATFORM_LIBS})
+target_link_libraries(OGLRubiksCube
+    ${PLATFORM_LIBS}
+    portaudio
+)
 
 # Copy glfw3 dll
 if(WIN32)
@@ -67,4 +81,12 @@ if(WIN32)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${CMAKE_SOURCE_DIR}/ExternalResources/glew/bin/Release/x64/glew32.dll"
         "$<TARGET_FILE_DIR:OGLRubiksCube>")
+    
+# Copy portaudio dll
+add_custom_command(TARGET OGLRubiksCube POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    $<TARGET_FILE:portaudio>
+    $<TARGET_FILE_DIR:OGLRubiksCube>
+)
+
 endif()
