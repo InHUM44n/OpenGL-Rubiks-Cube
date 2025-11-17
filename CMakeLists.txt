@@ -77,8 +77,9 @@ target_link_libraries(OGLRubiksCube
     portaudio
 )
 
-# Copy glfw3 dll
+# On Windows, we have to copy the dll files.
 if(WIN32)
+# Copy glfw3 dll
     add_custom_command(TARGET OGLRubiksCube POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${CMAKE_SOURCE_DIR}/ExternalResources/glew/bin/Release/x64/glew32.dll"
