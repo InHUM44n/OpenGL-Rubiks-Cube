@@ -56,6 +56,6 @@ Insert dr_wav.h into this folder.
 
 https://freesound.org/people/florian_reinke/sounds/63532/
 
-## Rubik's Cube texture
+## Rubik's Cube texture + ShaderUtil
 
 https://www.hochschule-trier.de/informatik/christoph-luerig/page
