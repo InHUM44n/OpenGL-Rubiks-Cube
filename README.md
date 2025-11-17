@@ -1,5 +1,11 @@
 # Building
 
+> [!tip]
+> On Windows, it is recommended to use Git Bash, instead of the built-in PowerShell. \
+
+> [!important]
+> CMake and Git are required for building.
+
 ## Cloning the Repository
 
     git clone https://gitlab.rob.vodka/InHUM44n/ogl-rubiks-cube
@@ -22,7 +28,7 @@ Create a folder called ExternalResources
 
 https://files.portaudio.com/download.html
 
-Download the latest stable release and move portaudio folder into ExternalResources
+Download the latest stable release, extract it and move the portaudio folder into ExternalResources
 
 ### dr_wav (wav file loader)
 
