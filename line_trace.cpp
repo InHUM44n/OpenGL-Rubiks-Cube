@@ -1,4 +1,5 @@
 #include "line_trace.h"
+
 #include <glm/gtx/quaternion.hpp>
 
 LineTrace::TraceResult LineTrace::testRayOnObject(const glm::vec3& origin, const glm::vec3& direction, const std::vector<float>& vertexData, const glm::vec3& position, const glm::quat& rotation)
@@ -39,13 +40,13 @@ LineTrace::TraceResult LineTrace::testRayOnTriangle(const glm::vec3& origin, con
     glm::vec3 s = origin - triangle.at(0);
     float u = inv_det * glm::dot(s, ray_cross_e2);
     
-    if ((u < 0 && abs(u) > epsilon) || (u > 1 && abs(u-1) > epsilon))
+    if ((u < 0 && std::abs(u) > epsilon) || (u > 1 && std::abs(u-1) > epsilon))
         return {};
     
     glm::vec3 s_cross_e1 = glm::cross(s, edge1);
     float v = inv_det * glm::dot(direction, s_cross_e1);
     
-    if ((v < 0 && abs(v) > epsilon) || (u + v > 1 && abs(u + v - 1) > epsilon))
+    if ((v < 0 && std::abs(v) > epsilon) || (u + v > 1 && std::abs(u + v - 1) > epsilon))
         return {};
     
     // At this stage we can compute t to find out where the intersection point is on the line.
