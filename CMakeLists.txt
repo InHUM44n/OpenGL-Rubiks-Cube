@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.10)
 project(OGLRubiksCube)
 
 set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
@@ -71,6 +72,20 @@ add_custom_target(copy_sounds ALL
 )
 
 add_executable(OGLRubiksCube ${SRC_FILES})
+
+# Enable warnings cross-platform
+if (MSVC)
+    target_compile_options(OGLRubiksCube PRIVATE
+        /W4            # High warnings
+        /permissive-   # Stricter standard conformance
+    )
+else()
+    target_compile_options(OGLRubiksCube PRIVATE
+        -Wall          # All common warnings
+        -Wpedantic     # Enforce strict ISO C++
+        -Wconversion   # Warn about implicit type conversions
+    )
+endif()
 
 target_link_libraries(OGLRubiksCube
     ${PLATFORM_LIBS}

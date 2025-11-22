@@ -9,6 +9,6 @@ class TestGlm : public GameInterface
 public:
     TestGlm() {};
     virtual void Initialize();
-    virtual void Update(double deltaTime);
+    virtual void Update(const double& deltaTime);
     virtual void ClearResources();
 };

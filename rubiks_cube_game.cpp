@@ -146,7 +146,7 @@ void RubiksCubeGame::Update(const double& deltaTime)
     // greatest dot product of faceNormal and cubeToCamera = face pointing toward camera
     float biggestDot = -1.0f;
     visibleFaceIndex = -1;
-    for (int i = 0; i < cubeFaceNormalsTransformed.size(); ++i)
+    for (uint i = 0; i < cubeFaceNormalsTransformed.size(); ++i)
     {
         if (glm::dot(cubeFaceNormalsTransformed[i], cubeToCamera) > biggestDot)
         {
@@ -192,7 +192,6 @@ void RubiksCubeGame::Render(const float& aspectRatio)
     GLuint lightPosLoc = glGetUniformLocation(shader, "uLightPos");
     GLuint viewPosLoc = glGetUniformLocation(shader, "uViewPos");
     GLuint lightColorLoc = glGetUniformLocation(shader, "uLightColor");
-    GLuint objectColorLoc = glGetUniformLocation(shader, "uObjectColor");
     GLuint mvpLoc = glGetUniformLocation(shader, "uMVP");
     
     glm::vec3 lightPos = glm::vec3(3.0f, -1.0f, 2.0f);
@@ -355,7 +354,7 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
     glm::vec3 projectedCameraUp = cameraUp - glm::dot(cameraUp, faceNormalWorld) * faceNormalWorld;
     projectedCameraUp = glm::normalize(projectedCameraUp);
     //std::cout << "projected camera up: " << glm::to_string(projectedCameraUp) << std::endl;
-    float rotationAngle = -glm::degrees(atan2(
+    float rotationAngle = -glm::degrees(atan2f(
         glm::dot(glm::cross(referenceUpWorld, projectedCameraUp), faceNormalWorld),
         glm::dot(referenceUpWorld, projectedCameraUp)
     ));
@@ -409,7 +408,7 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
     rememberSelectedCubelet = selectedCubelet;
     
     // determine the axis to rotate around
-    glm::quat rotationQuat = glm::angleAxis(glm::radians(-90.0f * (rotationSteps+static_cast<int>(rotationDirection))), cubeFaceNormals[visibleFaceIndex - 1]);
+    glm::quat rotationQuat = glm::angleAxis(glm::radians(-90.0f * float(rotationSteps+static_cast<int>(rotationDirection))), cubeFaceNormals[visibleFaceIndex - 1]);
     glm::vec3 rotatingTowardsVector = rotationQuat * localUp[static_cast<Face>(visibleFaceIndex)];
     std::vector<LivingObject*> cubeletsToRotate;
     glm::vec3 rotateAround = glm::cross(rotatingTowardsVector, cubeFaceNormals[visibleFaceIndex - 1]);

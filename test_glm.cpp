@@ -17,7 +17,7 @@ void TestGlm::Initialize()
     glm::mat4 totalMat = perspective * look * combo;
 }
 
-void TestGlm::Update(double deltaTime)
+void TestGlm::Update(const double& deltaTime)
 {
     int bla=0;
 }
