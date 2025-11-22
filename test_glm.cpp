@@ -14,12 +14,12 @@ void TestGlm::Initialize()
     
     glm::mat4 perspective = glm::perspective(glm::radians(45.0f), 1.0f, 0.1f, 10.0f);
     
-    glm::mat4 totalMat = perspective * look * combo;
+    [[maybe_unused]] glm::mat4 totalMat = perspective * look * combo;
 }
 
 void TestGlm::Update(const double& deltaTime)
 {
-    int bla=0;
+    [[maybe_unused]] int bla=0;
 }
 
 void TestGlm::ClearResources()

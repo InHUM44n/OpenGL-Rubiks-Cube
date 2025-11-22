@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
-include_directories(
+include_directories(SYSTEM # SYSTEM disables compiler warnings for included libaries
     ${CMAKE_SOURCE_DIR}/ExternalResources/glew/include
     ${CMAKE_SOURCE_DIR}/ExternalResources/glfw/include
     ${CMAKE_SOURCE_DIR}/ExternalResources/glm
@@ -16,6 +16,9 @@ include_directories(
 )
 
 add_subdirectory("ExternalResources/portaudio" "ExternalResources/portaudio_build" EXCLUDE_FROM_ALL)
+
+# disable compiler warnings for portaudio
+target_compile_options(portaudio PRIVATE -w)
 
 # Platform-specific settings
 if(WIN32)
