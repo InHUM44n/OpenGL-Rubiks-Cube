@@ -122,7 +122,7 @@ void RubiksCubeGame::Update(const double& deltaTime)
         if (shortestHitCubeletDistance.first != "")
         {
             hoveredCubelet = shortestHitCubeletDistance.first;
-            world.getObject("Rubiks Cube").getChild(hoveredCubelet).addChild("hoverHighlight", std::make_unique<LivingObject>(std::make_unique<Cube>(7/18.f)));
+            world.getObject("Rubiks Cube").getChild(hoveredCubelet).addChild("hoverHighlight", std::make_unique<LivingObject>(std::make_unique<Cube>(7/20.f)));
             world.getObject("Rubiks Cube").getChild(hoveredCubelet).getChild("hoverHighlight").getModel().setTexture(highlightTexture);
         }
         else
@@ -516,7 +516,7 @@ void RubiksCubeGame::refreshCubelets()
 // set selection and mark the corresponding cubelet with a yellow highlight
 void RubiksCubeGame::selectCubelet(const std::string& newSelection)
 {
-    std::unique_ptr<LivingObject> selectionHighlightObj = std::make_unique<LivingObject>(std::make_unique<Cube>(7 / 18.0f));
+    std::unique_ptr<LivingObject> selectionHighlightObj = std::make_unique<LivingObject>(std::make_unique<Cube>(7 / 20.0f));
     selectionHighlightObj->getModel().setTexture(yellowHighlightTexture);
     world.getObject("Rubiks Cube").getChild(newSelection).addChild("highlight", std::move(selectionHighlightObj));
     selectedCubelet = newSelection;
