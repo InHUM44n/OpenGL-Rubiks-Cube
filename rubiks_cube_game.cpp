@@ -16,6 +16,7 @@
 #include "cube.h"
 #include "keypadRotation.h"
 #include "sound.h"
+#include "line_trace.h"
 
 void RubiksCubeGame::Initialize()
 {
@@ -77,9 +78,55 @@ void RubiksCubeGame::Update(const double& deltaTime)
     glfwGetCursorPos(window, &currentCursorPosition[0], &currentCursorPosition[1]);
     double cursorDifferenceX = currentCursorPosition[0] - lastCursorPosition[0];
     double cursorDifferenceY = currentCursorPosition[1] - lastCursorPosition[1];
-    if ((cursorDifferenceX > 0.0f || cursorDifferenceY > 0.0f))
+    if ((cursorDifferenceX != 0.0 || cursorDifferenceY != 0.0))
     {
-        // code for mouse cube highlighting
+// code for highlighting the cubelet the cursor is hovering over
+        // determine cursor's Position relative to the edges
+        int windowSize[2];
+        glfwGetWindowSize(window, &windowSize[0], &windowSize[1]);
+        double cursorPositionScreenPercentage[2];
+        cursorPositionScreenPercentage[0] = currentCursorPosition[0] / windowSize[0];
+        cursorPositionScreenPercentage[1] = currentCursorPosition[1] / windowSize[1];
+        
+        // convert to normalized device coordinates
+        float ndcX = aspectRatio * (float(cursorPositionScreenPercentage[0]) * 2.0f - 1.0f);
+        float ndcY = (1.0f - float(cursorPositionScreenPercentage[1]) * 2.0f);
+        
+        // create vector from camera in direction of the cursor
+        glm::vec3 cursorDir = world.getCamera().getRotation() * glm::normalize(glm::vec3(ndcX, ndcY, -1.0));
+        
+        /* DEBUG to visualize cursor Direction
+        if (world.getObjects().find("testCube") != world.getObjects().end())
+            world.removeObject("testCube");
+        world.addObject("testCube", std::make_unique<LivingObject>(std::make_unique<Cube>(0.1f)));
+        world.getObject("testCube").getModel().setTexture(highlightTexture);
+        world.getObject("testCube").setPosition(world.getCamera().getPosition() + cursorDir);*/
+        
+        // perform line trace on each cubelet's vertex data
+        std::pair<std::string, float> shortestHitCubeletDistance("", INFINITY);
+        for (int x=0; x<3; x++)
+            for (int y=0; y<3; y++)
+                for (int z=0; z<3; z++)
+                {
+                    std::string cubeletName = std::string("cube")+std::to_string(x)+std::to_string(y)+std::to_string(z);
+                    LivingObject* cubelet = &world.getObject("Rubiks Cube").getChild(cubeletName);
+                    const std::vector<float>& cubeletVertexData = cubelet->getModel().getVerts();
+                    glm::vec3 cubeletPosition = cubelet->getWorldPosition();
+                    glm::quat cubeletRotation = cubelet->getWorldRotation();
+                    LineTrace::TraceResult result = LineTrace::testRayOnObject(world.getCamera().getPosition(), cursorDir, cubeletVertexData, cubeletPosition, cubeletRotation);
+                    if (result.hit && (shortestHitCubeletDistance.first=="" || result.distance < shortestHitCubeletDistance.second))
+                        shortestHitCubeletDistance = std::pair<std::string, float>(cubeletName, result.distance);
+                }
+        if (hoveredCubelet != "")
+                world.getObject("Rubiks Cube").getChild(hoveredCubelet).removeChild("hoverHighlight");
+        if (shortestHitCubeletDistance.first != "")
+        {
+            hoveredCubelet = shortestHitCubeletDistance.first;
+            world.getObject("Rubiks Cube").getChild(hoveredCubelet).addChild("hoverHighlight", std::make_unique<LivingObject>(std::make_unique<Cube>(7/18.f)));
+            world.getObject("Rubiks Cube").getChild(hoveredCubelet).getChild("hoverHighlight").getModel().setTexture(highlightTexture);
+        }
+        else
+            hoveredCubelet = "";
     }
     // Right Mouse Button -> Cube rotation
     if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS)
@@ -136,6 +183,7 @@ void RubiksCubeGame::Render(const float& aspectRatio)
     glm::mat4 view = rotation * translation;
     glm::mat4 projection = glm::perspective(glm::radians(camera->getFov()), aspectRatio, camera->getNearPlane(), camera->getFarPlane());
     glm::mat4 viewProjection = projection * view;
+    this->aspectRatio = aspectRatio;
 
     // set up shader and parameters
     glUseProgram(shader);

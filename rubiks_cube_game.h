@@ -71,6 +71,7 @@ protected:
     unsigned int shader;
     float rotationFactor = 5.f;
     double lastCursorPosition[2];
+    float aspectRatio;
     // id of the currently selected cubelet
     std::string selectedCubelet = "";
     // during animation the cubelet is deselected.
