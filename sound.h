@@ -9,12 +9,4 @@ class SoundManager
 {
 public:
     static void playSound(const std::string& fileName);
-private:
-    struct WavData {
-        int sampleRate;
-        int channels;
-        int16_t* samples;
-        size_t totalFrames;
-        size_t cursor;
-    };
 };
