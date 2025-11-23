@@ -146,12 +146,12 @@ void RubiksCubeGame::Update(const double& deltaTime)
     // greatest dot product of faceNormal and cubeToCamera = face pointing toward camera
     float biggestDot = -1.0f;
     visibleFaceIndex = -1;
-    for (uint i = 0; i < cubeFaceNormalsTransformed.size(); ++i)
+    for (size_t i = 0; i < cubeFaceNormalsTransformed.size(); ++i)
     {
         if (glm::dot(cubeFaceNormalsTransformed[i], cubeToCamera) > biggestDot)
         {
             biggestDot = glm::dot(cubeFaceNormalsTransformed[i], cubeToCamera);
-            visibleFaceIndex = i+1;
+            visibleFaceIndex = static_cast<int>(i+1);
         }
     }
     // Debug
