@@ -6,6 +6,7 @@
 #include "game_interface.h"
 #include "ShaderUtil.h"
 #include "world.h"
+#include "line_trace.h"
 
 class RubiksCubeGame : public GameInterface
 {
@@ -19,6 +20,14 @@ public:
         Down=4,
         Left=5,
         Back=6
+    };
+    std::map<Face, std::string> faceStrings = {
+        { Face::Top, "Top"},
+        { Face::Right, "Right"},
+        { Face::Front, "Front"},
+        { Face::Down, "Down"},
+        { Face::Left, "Left"},
+        { Face::Back, "Back"}
     };
     enum class Direction
     {
@@ -69,8 +78,9 @@ protected:
     void updateCubeRotation(const double& cursorDifferenceX, const double& cursorDifferenceY);
     void refreshCubelets();
     void updateAnimation();
-    void updateKeyPadRotationSteps();
-    void rotate(const Direction& rotationDirection);
+    void updateRotationStepsForKeyPad();
+    void rotate(const Face& face, const Direction& rotationDirection);
+    void updateCursorDirection(double currentCursorPosition[2]);
     unsigned int shader;
     float rotationFactor = 5.f;
     double lastCursorPosition[2];
@@ -81,7 +91,10 @@ protected:
     std::string rememberSelectedCubelet = "";
     // id of the cubelet the mouse is hovering over
     std::string hoveredCubelet = "";
+    glm::vec3 cursorDir{};
     double clickPosition[2];
+    LineTrace::TraceResult clickTraceResult{};
+    LineTrace::TraceResult currentTraceResult{};
     bool leftClickRegistered = false;
     // textures
     std::shared_ptr<Texture> rubiksTexture;
@@ -90,7 +103,7 @@ protected:
     // the visible Face
     int visibleFaceIndex;
     // rotation Steps for the keypad, to align it with the face's up vector
-    int keyPadRotationSteps;
+    int faceRotationSteps;
     // information about the current rotation, carried over frames
     std::vector<LivingObject*> rotatingCubelets;
     std::map<LivingObject*, glm::quat> rotationStart;

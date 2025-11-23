@@ -54,8 +54,50 @@ LineTrace::TraceResult LineTrace::testRayOnTriangle(const glm::vec3& origin, con
     
     if (t > epsilon) // ray intersection
     {
-        return {true, t};
+        glm::vec3 normal = glm::cross(edge1, edge2);
+        // ensure the normal is always pointing toward origin
+        if (glm::dot(normal, direction) > 0.f)
+            normal = -normal;
+        return {true, t, normal, origin + t * direction};
     }
     else // This means that there is a line intersection but not a ray intersection.
         return {};
+}
+
+LineTrace::TraceResult LineTrace::testRayOnPlane(const glm::vec3& origin, const glm::vec3& direction, const glm::vec3& planeOrigin, const std::pair<glm::vec3, glm::vec3>& axes)
+{
+    constexpr float epsilon = std::numeric_limits<float>::epsilon();
+
+    // Build a plane normal from the two in-plane axes
+    const glm::vec3& a = axes.first;
+    const glm::vec3& b = axes.second;
+
+    glm::vec3 normal = glm::cross(a, b);
+    float normalLenSq = glm::dot(normal, normal);
+
+    // Degenerate plane axes → no valid plane
+    if (normalLenSq < epsilon)
+        return {};
+
+    // Use the raw (not normalized) normal for intersection math
+    float denom = glm::dot(direction, normal);
+
+    // Ray is parallel (or very close to it)
+    if (denom > -epsilon && denom < epsilon)
+        return {};
+
+    float t = glm::dot(planeOrigin - origin, normal) / denom;
+
+    // Only accept forward intersections
+    if (t <= epsilon)
+        return {};
+
+    glm::vec3 hit = origin + direction * t;
+
+    // Ensure normal faces opposite the ray direction,
+    // matching the triangle intersection logic
+    if (glm::dot(normal, direction) > 0.f)
+        normal = -normal;
+
+    return { true, t, glm::normalize(normal), hit };
 }
