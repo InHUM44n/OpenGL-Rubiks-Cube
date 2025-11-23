@@ -63,10 +63,13 @@ protected:
     void selectCubelet(const std::string& cubelet);
     static void staticKeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
     void keyCallback(int key, int scancode, int action, int mods);
+    static void staticMouseCallback(GLFWwindow* window, int button, int action, int mods);
+    void mouseCallback(int button, int action, int mods);
     void renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc, const GLuint& modelLoc, const GLuint& normalMatrixLoc) const;
     void updateCubeRotation(const double& cursorDifferenceX, const double& cursorDifferenceY);
     void refreshCubelets();
     void updateAnimation();
+    void updateKeyPadRotationSteps();
     void rotate(const Direction& rotationDirection);
     unsigned int shader;
     float rotationFactor = 5.f;
@@ -78,6 +81,7 @@ protected:
     std::string rememberSelectedCubelet = "";
     // id of the cubelet the mouse is hovering over
     std::string hoveredCubelet = "";
+    glm::vec2 clickPosition;
     // textures
     std::shared_ptr<Texture> rubiksTexture;
     std::shared_ptr<Texture> highlightTexture;
@@ -85,7 +89,7 @@ protected:
     // the visible Face
     int visibleFaceIndex;
     // rotation Steps for the keypad, to align it with the face's up vector
-    int rotationSteps;
+    int keyPadRotationSteps;
     // information about the current rotation, carried over frames
     std::vector<LivingObject*> rotatingCubelets;
     std::map<LivingObject*, glm::quat> rotationStart;

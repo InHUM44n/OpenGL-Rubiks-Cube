@@ -54,6 +54,7 @@ void RubiksCubeGame::Initialize()
 
     // set Key Callback
     glfwSetKeyCallback(window, staticKeyCallback);
+    glfwSetMouseButtonCallback(window, staticMouseCallback);
 
     // load shader files
     shader = ShaderUtil::CreateShaderProgram("shaders/shader.vert", "shaders/shader.frag");
@@ -80,7 +81,7 @@ void RubiksCubeGame::Update(const double& deltaTime)
     double cursorDifferenceY = currentCursorPosition[1] - lastCursorPosition[1];
     if ((cursorDifferenceX != 0.0 || cursorDifferenceY != 0.0) && !isRotating)
     {
-// code for highlighting the cubelet the cursor is hovering over
+    // code for highlighting the cubelet the cursor is hovering over
         // determine cursor's Position relative to the edges
         int windowSize[2];
         glfwGetWindowSize(window, &windowSize[0], &windowSize[1]);
@@ -128,7 +129,8 @@ void RubiksCubeGame::Update(const double& deltaTime)
         else
             hoveredCubelet = "";
     }
-    // Right Mouse Button -> Cube rotation
+    
+// Right Mouse Button -> Cube rotation
     if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS)
     {
         updateCubeRotation(cursorDifferenceX, cursorDifferenceY);
@@ -263,6 +265,17 @@ void RubiksCubeGame::staticKeyCallback(GLFWwindow* window, int key, int scancode
         std::cout << "no instance of RubiksCubeGame found" << std::endl;
 }
 
+void RubiksCubeGame::staticMouseCallback(GLFWwindow* window, int button, int action, int mods)
+{
+    RubiksCubeGame* instance = static_cast<RubiksCubeGame*>(glfwGetWindowUserPointer(window));
+    if (instance)
+    {
+        instance->mouseCallback(button, action, mods);
+    }
+    else
+        std::cout << "no instance of RubiksCubeGame found" << std::endl;
+}
+
 // keyboard press functions
 void RubiksCubeGame::keyCallback(int key, int scancode, int action, int mods)
 {
@@ -337,38 +350,39 @@ void RubiksCubeGame::keyCallback(int key, int scancode, int action, int mods)
     }
 }
 
+void RubiksCubeGame::mouseCallback(int button, int action, int mods)
+{
+    if (button == GLFW_MOUSE_BUTTON_LEFT)
+    {
+        if (action == GLFW_PRESS)
+        {
+            if (!isRotating && hoveredCubelet != "")
+            {
+                if (selectedCubelet != "")
+                    deselectCubelet(selectedCubelet);
+                selectCubelet(hoveredCubelet);
+                // TODO: implement properly
+                // this is a workaround
+                updateKeyPadRotationSteps();
+            }
+        }
+    }
+}
+
 // apply rotation to keypad to align with face's up vector
 // then return the cubeXYZ string depending on keypad selection
 std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
 {
 // determine rotation
-    // Face Normal
-    glm::vec3 faceNormalLocal = cubeFaceNormals[visibleFaceIndex-1];
-    glm::vec3 faceNormalWorld = glm::normalize(world.getObject("Rubiks Cube").getRotation() * faceNormalLocal);
-    //std::cout << "face normal: " << glm::to_string(faceNormalWorld) << std::endl;
-    // arbitrary Up Vector per face; baseline for 0° rotation;
-    glm::vec3 referenceUpLocal = localUp[static_cast<Face>(visibleFaceIndex)];
-    glm::vec3 referenceUpWorld = glm::normalize(world.getObject("Rubiks Cube").getRotation() * referenceUpLocal);
-    //std::cout << "face reference up vector: " << glm::to_string(referenceUpWorld) << std::endl;
-    glm::vec3 cameraUp = world.getCamera().getUp();
-    glm::vec3 projectedCameraUp = cameraUp - glm::dot(cameraUp, faceNormalWorld) * faceNormalWorld;
-    projectedCameraUp = glm::normalize(projectedCameraUp);
-    //std::cout << "projected camera up: " << glm::to_string(projectedCameraUp) << std::endl;
-    float rotationAngle = -glm::degrees(atan2f(
-        glm::dot(glm::cross(referenceUpWorld, projectedCameraUp), faceNormalWorld),
-        glm::dot(referenceUpWorld, projectedCameraUp)
-    ));
-    //std::cout << "rotation: " << std::to_string(rotationAngle) << std::endl;
-    // number of 90° rotations to apply to the keypad
-    rotationSteps = static_cast<int>(round(rotationAngle / 90.0f)) % 4;
-    if (rotationSteps < 0)
-        rotationSteps+=4;
-    //std::cout << std::to_string(rotationSteps) << std::endl;
+    updateKeyPadRotationSteps();
+    if (keyPadRotationSteps < 0)
+        keyPadRotationSteps+=4;
+    //std::cout << std::to_string(keyPadRotationSteps) << std::endl;
 
     int rotatedX=x, rotatedY=y;
     //std::cout << "rotating ("+std::to_string(rotatedX)+","+std::to_string(rotatedY)+") around (1,1)" << std::endl;
     // rotate around (1,1)
-    KeypadRotation::apply(rotationSteps, rotatedX, rotatedY);
+    KeypadRotation::apply(keyPadRotationSteps, rotatedX, rotatedY);
     //std::cout << rotatedX << rotatedY << std::endl;
 
 // return "cubeXYZ" based on visible face and rotated keypad XY
@@ -408,7 +422,7 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
     rememberSelectedCubelet = selectedCubelet;
     
     // determine the axis to rotate around
-    glm::quat rotationQuat = glm::angleAxis(glm::radians(-90.0f * float(rotationSteps+static_cast<int>(rotationDirection))), cubeFaceNormals[visibleFaceIndex - 1]);
+    glm::quat rotationQuat = glm::angleAxis(glm::radians(-90.0f * float(keyPadRotationSteps+static_cast<int>(rotationDirection))), cubeFaceNormals[visibleFaceIndex - 1]);
     glm::vec3 rotatingTowardsVector = rotationQuat * localUp[static_cast<Face>(visibleFaceIndex)];
     std::vector<LivingObject*> cubeletsToRotate;
     glm::vec3 rotateAround = glm::cross(rotatingTowardsVector, cubeFaceNormals[visibleFaceIndex - 1]);
@@ -620,4 +634,27 @@ void RubiksCubeGame::updateAnimation()
         // reapply the yellow highlight to the selected cubelet
         selectCubelet(rememberSelectedCubelet);
     }
+}
+
+void RubiksCubeGame::updateKeyPadRotationSteps()
+{
+    // Face Normal
+    glm::vec3 faceNormalLocal = cubeFaceNormals[visibleFaceIndex-1];
+    glm::vec3 faceNormalWorld = glm::normalize(world.getObject("Rubiks Cube").getRotation() * faceNormalLocal);
+    //std::cout << "face normal: " << glm::to_string(faceNormalWorld) << std::endl;
+    // arbitrary Up Vector per face; baseline for 0° rotation;
+    glm::vec3 referenceUpLocal = localUp[static_cast<Face>(visibleFaceIndex)];
+    glm::vec3 referenceUpWorld = glm::normalize(world.getObject("Rubiks Cube").getRotation() * referenceUpLocal);
+    //std::cout << "face reference up vector: " << glm::to_string(referenceUpWorld) << std::endl;
+    glm::vec3 cameraUp = world.getCamera().getUp();
+    glm::vec3 projectedCameraUp = cameraUp - glm::dot(cameraUp, faceNormalWorld) * faceNormalWorld;
+    projectedCameraUp = glm::normalize(projectedCameraUp);
+    //std::cout << "projected camera up: " << glm::to_string(projectedCameraUp) << std::endl;
+    float rotationAngle = -glm::degrees(atan2f(
+        glm::dot(glm::cross(referenceUpWorld, projectedCameraUp), faceNormalWorld),
+        glm::dot(referenceUpWorld, projectedCameraUp)
+    ));
+    //std::cout << "rotation: " << std::to_string(rotationAngle) << std::endl;
+    // number of 90° rotations to apply to the keypad
+    keyPadRotationSteps = static_cast<int>(round(rotationAngle / 90.0f)) % 4;
 }
