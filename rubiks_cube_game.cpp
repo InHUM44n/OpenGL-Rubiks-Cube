@@ -78,7 +78,7 @@ void RubiksCubeGame::Update(const double& deltaTime)
     glfwGetCursorPos(window, &currentCursorPosition[0], &currentCursorPosition[1]);
     double cursorDifferenceX = currentCursorPosition[0] - lastCursorPosition[0];
     double cursorDifferenceY = currentCursorPosition[1] - lastCursorPosition[1];
-    if ((cursorDifferenceX != 0.0 || cursorDifferenceY != 0.0))
+    if ((cursorDifferenceX != 0.0 || cursorDifferenceY != 0.0) && !isRotating)
     {
 // code for highlighting the cubelet the cursor is hovering over
         // determine cursor's Position relative to the edges
@@ -477,6 +477,11 @@ void RubiksCubeGame::rotate(const Direction& rotationDirection)
     }
     
     deselectCubelet(selectedCubelet);
+    if (hoveredCubelet != "")
+    {
+        world.getObject("Rubiks Cube").getChild(hoveredCubelet).removeChild("hoverHighlight");
+        hoveredCubelet = "";
+    }
     isRotating = true;
     rotationStartTime = glfwGetTime();
     rotatingCubelets = cubeletsToRotate;
