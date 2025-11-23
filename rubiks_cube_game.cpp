@@ -129,6 +129,24 @@ void RubiksCubeGame::Update(const double& deltaTime)
         else
             hoveredCubelet = "";
     }
+// Left Mouse Button -> Sides rotation
+    if (leftClickRegistered)
+    {
+        glm::vec2 cursorDifferenceToClick;
+        cursorDifferenceToClick.x = static_cast<float>(clickPosition[0] - currentCursorPosition[0]);
+        cursorDifferenceToClick.y = static_cast<float>(clickPosition[1] - currentCursorPosition[1]);
+        
+        if (glm::length(cursorDifferenceToClick) > 20.0f)
+        {
+            float rotationAngle = -glm::degrees(atan2f(cursorDifferenceToClick.x, cursorDifferenceToClick.y));
+            // TODO: make the rotationAngle affected by the cube's current rotation
+            // std::cout << "rotation: " << std::to_string(rotationAngle) << std::endl;
+            // number of 90° rotations to apply to the keypad
+            Direction dir = static_cast<Direction>(static_cast<int>(round(rotationAngle / 90.0f)) % 4);
+            rotate(dir);
+            leftClickRegistered = false;
+        }
+    }
     
 // Right Mouse Button -> Cube rotation
     if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS)
@@ -364,6 +382,8 @@ void RubiksCubeGame::mouseCallback(int button, int action, int mods)
                 // TODO: implement properly
                 // this is a workaround
                 updateKeyPadRotationSteps();
+                glfwGetCursorPos(window, &clickPosition[0], &clickPosition[1]);
+                leftClickRegistered = true;
             }
         }
     }

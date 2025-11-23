@@ -81,7 +81,8 @@ protected:
     std::string rememberSelectedCubelet = "";
     // id of the cubelet the mouse is hovering over
     std::string hoveredCubelet = "";
-    glm::vec2 clickPosition;
+    double clickPosition[2];
+    bool leftClickRegistered = false;
     // textures
     std::shared_ptr<Texture> rubiksTexture;
     std::shared_ptr<Texture> highlightTexture;
