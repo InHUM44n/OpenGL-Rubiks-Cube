@@ -6,6 +6,6 @@
 class RubiksCubePart : public IModel
 {
 public:
-    RubiksCubePart(const float& size);
-    RubiksCubePart() : RubiksCubePart(1.0f) {}
+    RubiksCubePart(const float& size, const unsigned int& shader);
+    RubiksCubePart(const unsigned int& shader) : RubiksCubePart(1.0f, shader) {}
 };

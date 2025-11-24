@@ -1,7 +1,8 @@
 #include "rubiks_cube_part.h"
 
-RubiksCubePart::RubiksCubePart(const float& size)
+RubiksCubePart::RubiksCubePart(const float& size, const unsigned int& shader)
 {
+    this->shader = shader;
     float texelSize = 0.125f;
     // TODO: find out why the texels are always offset by 1
     float currentTexelOffset = -0.125f;

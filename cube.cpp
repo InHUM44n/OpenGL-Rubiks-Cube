@@ -2,8 +2,9 @@
 
 #include <iostream>
 
-Cube::Cube(const float& size)
+Cube::Cube(const float& size, const unsigned int& shader)
 {
+    this->shader = shader;
     // helper function to add a single vertex
     auto pushVertex = [&](const glm::vec3& position, const glm::vec2& uv, const glm::vec3& vertexNormal)
     {

@@ -30,6 +30,10 @@ void RubiksCubeGame::Initialize()
     highlightTexture->loadFromFile("textures/Highlight.png");
     yellowHighlightTexture = std::make_shared<Texture>();
     yellowHighlightTexture->loadFromFile("textures/HighlightYellow.png");
+    
+    // load shader files
+    shaders.emplace("BlinnPhong", ShaderUtil::CreateShaderProgram("shaders/shader.vert", "shaders/shader.frag"));
+    shaders.emplace("Unlit", ShaderUtil::CreateShaderProgram("shaders/unlit.vert", "shaders/unlit.frag"));
 
     // The Livingobject rubiksCubeHandle is the Parent of all cubelets in the inheritance tree.
     std::unique_ptr<LivingObject> rubiksCubeHandle = std::make_unique<LivingObject>(std::make_unique<Empty>());
@@ -38,12 +42,12 @@ void RubiksCubeGame::Initialize()
         for (int y = 0; y < 3; ++y)
             for (int z = 0; z < 3; ++z)
             {
-                rubiksCubeHandle->addChild("cube"+std::to_string(x)+std::to_string(y)+std::to_string(z), std::make_unique<LivingObject>(std::make_unique<RubiksCubePart>(1.0f/3.0f)));
+                rubiksCubeHandle->addChild("cube" + std::to_string(x) + std::to_string(y) + std::to_string(z), std::make_unique<LivingObject>(std::make_unique<RubiksCubePart>(1.0f / 3.0f, shaders["BlinnPhong"])));
                 rubiksCubeHandle->getChild("cube"+std::to_string(x)+std::to_string(y)+std::to_string(z)).setPosition(glm::vec3(static_cast<float>(x-1) * 2/3.f, static_cast<float>(y-1) * 2/3.f, static_cast<float>(z-1) * 2/3.f));
                 rubiksCubeHandle->getChild("cube"+std::to_string(x)+std::to_string(y)+std::to_string(z)).getModel().setTexture(rubiksTexture);
             }
     /* DEBUG for highlighting functionality
-    rubiksCubeHandle->getChild("cube222").addChild("highlight", std::make_unique<LivingObject>(std::make_unique<Cube>(13/36.f)));
+    rubiksCubeHandle->getChild("cube222").addChild("highlight", std::make_unique<LivingObject>(std::make_unique<Cube>(13/36.f, shaders["Unlit"])));
     rubiksCubeHandle->getChild("cube222").getChild("highlight").getModel().setTexture(highlightTexture);
     rubiksCubeHandle->getChild("cube222").getChild("highlight").printDebug();*/
     
@@ -53,9 +57,6 @@ void RubiksCubeGame::Initialize()
     // set Key Callback
     glfwSetKeyCallback(window, staticKeyCallback);
     glfwSetMouseButtonCallback(window, staticMouseCallback);
-
-    // load shader files
-    shader = ShaderUtil::CreateShaderProgram("shaders/shader.vert", "shaders/shader.frag");
 }
 
 void RubiksCubeGame::Initialize(GLFWwindow* window)
@@ -83,7 +84,7 @@ void RubiksCubeGame::Update(const double& deltaTime)
         /* DEBUG to visualize cursor Direction
         if (world.getObjects().find("testCube") != world.getObjects().end())
             world.removeObject("testCube");
-        world.addObject("testCube", std::make_unique<LivingObject>(std::make_unique<Cube>(0.1f)));
+        world.addObject("testCube", std::make_unique<LivingObject>(std::make_unique<Cube>(0.1f, shaders["Unlit"])));
         world.getObject("testCube").getModel().setTexture(highlightTexture);
         world.getObject("testCube").setPosition(world.getCamera().getPosition() + cursorDir);*/
         
@@ -107,7 +108,7 @@ void RubiksCubeGame::Update(const double& deltaTime)
         if (shortestHitCubelet.first != "")
         {
             hoveredCubelet = shortestHitCubelet.first;
-            world.getObject("Rubiks Cube").getChild(hoveredCubelet).addChild("hoverHighlight", std::make_unique<LivingObject>(std::make_unique<Cube>(7/20.f)));
+            world.getObject("Rubiks Cube").getChild(hoveredCubelet).addChild("hoverHighlight", std::make_unique<LivingObject>(std::make_unique<Cube>(7 / 20.f, shaders["Unlit"])));
             world.getObject("Rubiks Cube").getChild(hoveredCubelet).getChild("hoverHighlight").getModel().setTexture(highlightTexture);
             currentTraceResult = shortestHitCubelet.second;
         }
@@ -127,7 +128,7 @@ void RubiksCubeGame::Update(const double& deltaTime)
             //std::cout << "faceNormalLocal: " << glm::to_string(faceNormalLocal) << std::endl;
             int selectedFaceIndex = 0;
             float bestDot = -std::numeric_limits<float>::infinity();
-            for (int i = 0; i < cubeFaceNormals.size(); ++i)
+            for (unsigned int i = 0; i < cubeFaceNormals.size(); ++i)
             {
                 float d = glm::dot(faceNormalLocal, cubeFaceNormals[i]);
                 if (d > bestDot)
@@ -237,22 +238,22 @@ void RubiksCubeGame::Render(const float& aspectRatio)
     this->aspectRatio = aspectRatio;
 
     // set up shader and parameters
-    glUseProgram(shader);
-    GLuint modelLoc = glGetUniformLocation(shader, "uModel");
-    GLuint normalMatrixLoc = glGetUniformLocation(shader, "uNormalMatrix");
-    GLuint lightPosLoc = glGetUniformLocation(shader, "uLightPos");
-    GLuint viewPosLoc = glGetUniformLocation(shader, "uViewPos");
-    GLuint lightColorLoc = glGetUniformLocation(shader, "uLightColor");
-    GLuint mvpLoc = glGetUniformLocation(shader, "uMVP");
-    
+    glUseProgram(shaders["BlinnPhong"]);
+    GLuint modelLoc = glGetUniformLocation(shaders["BlinnPhong"], "uModel");
+    GLuint normalMatrixLoc = glGetUniformLocation(shaders["BlinnPhong"], "uNormalMatrix");
+    GLuint lightPosLoc = glGetUniformLocation(shaders["BlinnPhong"], "uLightPos");
+    GLuint viewPosLoc = glGetUniformLocation(shaders["BlinnPhong"], "uViewPos");
+    GLuint lightColorLoc = glGetUniformLocation(shaders["BlinnPhong"], "uLightColor");
+    GLuint mvpLoc = glGetUniformLocation(shaders["BlinnPhong"], "uMVP");
+
     glm::vec3 lightPos = glm::vec3(3.0f, -1.0f, 2.0f);
     glm::vec3 lightColor = glm::vec3(1.0f, 0.9f, 0.8f);
     glm::vec3 viewPos = camera->getPosition();
-    
+
     glUniform3fv(lightPosLoc, 1, glm::value_ptr(lightPos));
     glUniform3fv(lightColorLoc, 1, glm::value_ptr(lightColor));
     glUniform3fv(viewPosLoc, 1, glm::value_ptr(viewPos));
-
+    
     // draw all objects in the world, and their children
     for (auto& pair : world.getObjects())
     {
@@ -271,6 +272,7 @@ void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const st
     // don't bother drawing empties
     if (vertCount > 0)
     {
+        glUseProgram(object->getModel().shader);
         // build model view projection
         glm::mat4 model = glm::translate(glm::mat4(1.0f), object->getWorldPosition());
         model *= glm::mat4_cast(object->getWorldRotation());
@@ -582,7 +584,7 @@ void RubiksCubeGame::refreshCubelets()
 
 void RubiksCubeGame::selectCubelet(const std::string& newSelection)
 {
-    std::unique_ptr<LivingObject> selectionHighlightObj = std::make_unique<LivingObject>(std::make_unique<Cube>(7 / 20.0f));
+    std::unique_ptr<LivingObject> selectionHighlightObj = std::make_unique<LivingObject>(std::make_unique<Cube>(7 / 20.0f, shaders["Unlit"]));
     selectionHighlightObj->getModel().setTexture(yellowHighlightTexture);
     world.getObject("Rubiks Cube").getChild(newSelection).addChild("highlight", std::move(selectionHighlightObj));
     selectedCubelet = newSelection;

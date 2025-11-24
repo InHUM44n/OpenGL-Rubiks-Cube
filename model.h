@@ -21,6 +21,7 @@ public:
     IModel& operator=(IModel&& other) noexcept;
 
     GLuint VAO, VBO;
+    unsigned int shader;
 
     void setup(const std::vector<float>& vertices);
 

@@ -164,8 +164,8 @@ protected:
     World world;
     // current aspect Ratio
     float aspectRatio;
-    // TODO: add ability to manage multiple shaders
-    unsigned int shader;
+    // stores all shaders
+    std::map<std::string, unsigned int> shaders;
     // remembers where in screen space the cursor was in the last frame
     double lastCursorPosition[2];
 
