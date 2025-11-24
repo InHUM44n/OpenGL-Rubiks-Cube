@@ -22,13 +22,12 @@ void RubiksCubeGame::Initialize()
     world.getCamera().setPosition(glm::vec3(3.0f, 2.0f, 1.5f));
     world.getCamera().pointAt(glm::vec3(0.0f, 0.0f, 0.0f));
 
-    // Shared Texture for all cubelets
+// Load textures
     rubiksTexture = std::make_shared<Texture>();
     rubiksTexture->loadFromFile("textures/Texture.jpg");
-    // highlight for mouse hover
+    
     highlightTexture = std::make_shared<Texture>();
     highlightTexture->loadFromFile("textures/Highlight.png");
-    // yellow Highlight for selection
     yellowHighlightTexture = std::make_shared<Texture>();
     yellowHighlightTexture->loadFromFile("textures/HighlightYellow.png");
 
@@ -59,7 +58,6 @@ void RubiksCubeGame::Initialize()
     shader = ShaderUtil::CreateShaderProgram("shaders/shader.vert", "shaders/shader.frag");
 }
 
-// initialize with window pointer to access that window later
 void RubiksCubeGame::Initialize(GLFWwindow* window)
 {
     this->window = window;
@@ -227,7 +225,6 @@ void RubiksCubeGame::ClearResources()
 
 }
 
-// draw to window
 void RubiksCubeGame::Render(const float& aspectRatio)
 {
     // build view projection matrix
@@ -267,7 +264,6 @@ void RubiksCubeGame::Render(const float& aspectRatio)
         std::cout << "OpenGL Error: " << error << std::endl;
 }
 
-// first draw the object, then its children
 void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, const GLuint& mvpLoc, const GLuint& modelLoc, const GLuint& normalMatrixLoc) const
 {
     GLsizei vertCount = static_cast<GLsizei>(object->getModel().getVerts().size() / 8);
@@ -305,7 +301,6 @@ void RubiksCubeGame::deselectCubelet(const std::string& cubelet)
     selectedCubelet = "";
 }
 
-// key callback function has to be static. the static function calls the keyCallback function on the game instance
 void RubiksCubeGame::staticKeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
     RubiksCubeGame* instance = static_cast<RubiksCubeGame*>(glfwGetWindowUserPointer(window));
@@ -328,7 +323,6 @@ void RubiksCubeGame::staticMouseCallback(GLFWwindow* window, int button, int act
         std::cout << "no instance of RubiksCubeGame found" << std::endl;
 }
 
-// keyboard press functions
 void RubiksCubeGame::keyCallback(int key, int scancode, int action, int mods)
 {
     if (action == GLFW_PRESS)
@@ -426,8 +420,6 @@ void RubiksCubeGame::mouseCallback(int button, int action, int mods)
     }
 }
 
-// apply rotation to keypad to align with face's up vector
-// then return the cubeXYZ string depending on keypad selection
 std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
 {
 // determine rotation
@@ -469,7 +461,6 @@ std::string RubiksCubeGame::getCubeletFromKeyPad(const int& x, const int& y)
     }
 }
 
-// rotate the selected cubelet toward the given direction, relative to the camera
 void RubiksCubeGame::rotate(const Face& face, const Direction& rotationDirection)
 {
     // Play rotation sound on a seperate thread
@@ -560,7 +551,6 @@ void RubiksCubeGame::rotate(const Face& face, const Direction& rotationDirection
     rotatingCubelets = cubeletsToRotate;
 }
 
-// update the cubelets' names, depending on where they are in local space
 void RubiksCubeGame::refreshCubelets()
 {
     // move the cubelets into a temporary container, with corrected names
@@ -590,7 +580,6 @@ void RubiksCubeGame::refreshCubelets()
     }
 }
 
-// set selection and mark the corresponding cubelet with a yellow highlight
 void RubiksCubeGame::selectCubelet(const std::string& newSelection)
 {
     std::unique_ptr<LivingObject> selectionHighlightObj = std::make_unique<LivingObject>(std::make_unique<Cube>(7 / 20.0f));
@@ -599,7 +588,6 @@ void RubiksCubeGame::selectCubelet(const std::string& newSelection)
     selectedCubelet = newSelection;
 }
 
-// update the cube handle's rotation quaternion from mouse movement
 void RubiksCubeGame::updateCubeRotation(const double& cursorDifferenceX, const double& cursorDifferenceY)
 {
     int windowWidth, windowHeight;
@@ -612,7 +600,7 @@ void RubiksCubeGame::updateCubeRotation(const double& cursorDifferenceX, const d
         deselectCubelet(selectedCubelet);
     }
 
-    glm::vec3 rotationAngles = rotationFactor * (static_cast<float>(cursorDifferencePercentageY) * -world.getCamera().getRight() + static_cast<float>(cursorDifferencePercentageX) * world.getCamera().getUp());
+    glm::vec3 rotationAngles = RIGHT_CLICK_ROTATION_SPEED * (static_cast<float>(cursorDifferencePercentageY) * -world.getCamera().getRight() + static_cast<float>(cursorDifferencePercentageX) * world.getCamera().getUp());
     /* DEBUG
     std::cout << "cursor Difference Percentage X: " << cursorDifferencePercentageX << std::endl;
     std::cout << "Cursor Difference Percentage Y: " << cursorDifferencePercentageY << std::endl;
@@ -623,7 +611,6 @@ void RubiksCubeGame::updateCubeRotation(const double& cursorDifferenceX, const d
     world.getObject("Rubiks Cube").rotate(rotationAngles);
 }
 
-// called each frame during rotation animation
 void RubiksCubeGame::updateAnimation()
 {
     double currentTime = glfwGetTime();
