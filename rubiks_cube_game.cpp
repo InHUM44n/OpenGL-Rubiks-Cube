@@ -240,7 +240,7 @@ void RubiksCubeGame::Render(const float& aspectRatio)
     // draw all objects in the world, and their children
     for (auto& pair : world.getObjects())
     {
-        renderObjectsRecursively(aspectRatio, pair.second, viewProjection, camera);
+        renderObjectsRecursively(pair.second, viewProjection, camera);
     }
     // print errors, if anything went wrong
     GLenum error = glGetError();
@@ -248,31 +248,30 @@ void RubiksCubeGame::Render(const float& aspectRatio)
         std::cout << "OpenGL Error: " << error << std::endl;
 }
 
-void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, Camera* camera) const
+void RubiksCubeGame::renderObjectsRecursively(const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, Camera* camera) const
 {
-    // set up shader and parameters
-    glUseProgram(object->getModel().shader);
-    GLuint modelLoc = glGetUniformLocation(object->getModel().shader, "uModel");
-    GLuint normalMatrixLoc = glGetUniformLocation(object->getModel().shader, "uNormalMatrix");
-    GLuint lightPosLoc = glGetUniformLocation(object->getModel().shader, "uLightPos");
-    GLuint viewPosLoc = glGetUniformLocation(object->getModel().shader, "uViewPos");
-    GLuint lightColorLoc = glGetUniformLocation(object->getModel().shader, "uLightColor");
-    GLuint mvpLoc = glGetUniformLocation(object->getModel().shader, "uMVP");
-
-    glm::vec3 lightPos = glm::vec3(3.0f, -1.0f, 2.0f);
-    glm::vec3 lightColor = glm::vec3(1.0f, 0.9f, 0.8f);
-    glm::vec3 viewPos = camera->getPosition();
-
-    glUniform3fv(lightPosLoc, 1, glm::value_ptr(lightPos));
-    glUniform3fv(lightColorLoc, 1, glm::value_ptr(lightColor));
-    glUniform3fv(viewPosLoc, 1, glm::value_ptr(viewPos));
-    
     GLsizei vertCount = static_cast<GLsizei>(object->getModel().getVerts().size() / 8);
 
     // don't bother drawing empties
     if (vertCount > 0)
     {
         glUseProgram(object->getModel().shader);
+        // set up shader and parameters
+        GLuint modelLoc = glGetUniformLocation(object->getModel().shader, "uModel");
+        GLuint normalMatrixLoc = glGetUniformLocation(object->getModel().shader, "uNormalMatrix");
+        GLuint lightPosLoc = glGetUniformLocation(object->getModel().shader, "uLightPos");
+        GLuint viewPosLoc = glGetUniformLocation(object->getModel().shader, "uViewPos");
+        GLuint lightColorLoc = glGetUniformLocation(object->getModel().shader, "uLightColor");
+        GLuint mvpLoc = glGetUniformLocation(object->getModel().shader, "uMVP");
+
+        glm::vec3 lightPos = glm::vec3(3.0f, -1.0f, 2.0f);
+        glm::vec3 lightColor = glm::vec3(1.0f, 0.9f, 0.8f);
+        glm::vec3 viewPos = camera->getPosition();
+
+        glUniform3fv(lightPosLoc, 1, glm::value_ptr(lightPos));
+        glUniform3fv(lightColorLoc, 1, glm::value_ptr(lightColor));
+        glUniform3fv(viewPosLoc, 1, glm::value_ptr(viewPos));
+        
         // build model view projection
         glm::mat4 model = glm::translate(glm::mat4(1.0f), object->getWorldPosition());
         model *= glm::mat4_cast(object->getWorldRotation());
@@ -293,7 +292,7 @@ void RubiksCubeGame::renderObjectsRecursively(const float& aspectRatio, const st
     // now, render all children
     for (auto& childPair : object->getChildren())
     {
-        renderObjectsRecursively(aspectRatio, childPair.second, viewProjection, camera);
+        renderObjectsRecursively(childPair.second, viewProjection, camera);
     }
 }
 

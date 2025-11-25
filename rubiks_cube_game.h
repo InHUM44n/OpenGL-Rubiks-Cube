@@ -80,7 +80,7 @@ protected:
     static void staticMouseCallback(GLFWwindow* window, int button, int action, int mods);
     void mouseCallback(int button, int action, int mods);
     // first draw the object, then its children
-    void renderObjectsRecursively(const float& aspectRatio, const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, Camera* camera) const;
+    void renderObjectsRecursively(const std::unique_ptr<LivingObject>& object, const glm::mat4& viewProjection, Camera* camera) const;
     // apply rotation to keypad to align with face's up vector
     // then return the cubeXYZ string depending on keypad selection
     std::string getCubeletFromKeyPad(const int& x, const int& y);
