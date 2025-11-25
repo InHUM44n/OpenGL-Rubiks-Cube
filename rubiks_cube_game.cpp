@@ -151,9 +151,9 @@ void RubiksCubeGame::Update(const double& deltaTime)
             
             LineTrace::TraceResult result = LineTrace::testRayOnPlane(world.getCamera().getPosition(), cursorDir, clickTraceResult.position, std::pair<glm::vec3, glm::vec3>(referenceUpWorld, referenceRightWorld));
             glm::vec3 cursorMovementInWorldSpace = result.position - clickTraceResult.position;
-            std::cout << "clickTraceResult.position: " << glm::to_string(clickTraceResult.position) << std::endl;
-            std::cout << "result.position: " << glm::to_string(result.position) << std::endl;
-            std::cout << "normalized cursorMovementInWorldSpace: " << glm::to_string(glm::normalize(cursorMovementInWorldSpace)) << std::endl;
+            // std::cout << "clickTraceResult.position: " << glm::to_string(clickTraceResult.position) << std::endl;
+            // std::cout << "result.position: " << glm::to_string(result.position) << std::endl;
+            // std::cout << "normalized cursorMovementInWorldSpace: " << glm::to_string(glm::normalize(cursorMovementInWorldSpace)) << std::endl;
             
             // project it, just in case
             // TODO: see if this works without projecting
@@ -171,11 +171,11 @@ void RubiksCubeGame::Update(const double& deltaTime)
             faceRotationSteps = static_cast<int>(round(rotationAngle / 90.0f)) % 4;
             if (faceRotationSteps < 0)
                 faceRotationSteps+=4;
-            std::cout << "rotation Steps: " << std::to_string(faceRotationSteps) << std::endl;
+            // std::cout << "rotation Steps: " << std::to_string(faceRotationSteps) << std::endl;
             
             Direction dir = static_cast<Direction>(faceRotationSteps);
             faceRotationSteps = 0;
-            std::cout << directionStrings[dir] << std::endl;
+            // std::cout << directionStrings[dir] << std::endl;
             rotate(static_cast<Face>(selectedFaceIndex), dir);
             leftClickRegistered = false;
         }
