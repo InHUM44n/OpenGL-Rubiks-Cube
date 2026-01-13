@@ -25,6 +25,9 @@ void SoundManager::playSound(const std::string& fileName)
     // initialize PortAudio
     Pa_Initialize();
     
+    if (Pa_GetDefaultOutputDevice() == paNoDevice)
+        return;
+    
     PaStreamParameters outParams;
     outParams.device = Pa_GetDefaultOutputDevice();
     outParams.channelCount = wav.channels;
